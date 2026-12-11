@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết Đơn hàng - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden text-gray-800">
+
+    <div th:replace="~{admin/fragments/sidebar :: sidebar('orders')}"></div>
+
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center px-8 shrink-0 shadow-sm gap-4">
+            <a th:href="@{/admin/orders}" class="text-gray-500 hover:text-[#003f87] transition flex items-center">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <h1 class="text-xl font-bold text-gray-800" th:text="'Chi tiết Đơn hàng #' + ${order.id}">Đơn hàng #1</h1>
+            
+            <span class="ml-auto px-4 py-1.5 rounded-full text-sm font-bold bg-blue-100 text-blue-700" 
+                  th:if="${order.status == 'Chờ xác nhận' or order.status == 'CHỜ XÁC NHẬN'}">Chờ xác nhận</span>
+            <span class="ml-auto px-4 py-1.5 rounded-full text-sm font-bold bg-orange-100 text-orange-700" 
+                  th:if="${order.status == 'Đang giao' or order.status == 'ĐANG GIAO'}">Đang giao</span>
+            <span class="ml-auto px-4 py-1.5 rounded-full text-sm font-bold bg-green-100 text-green-700" 
+                  th:if="${order.status == 'Hoàn thành' or order.status == 'HOÀN THÀNH'}">Hoàn thành</span>
+            <span class="ml-auto px-4 py-1.5 rounded-full text-sm font-bold bg-red-100 text-red-700" 
+                  th:if="${order.status == 'Đã hủy'}">Đã hủy</span>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                
+                <div class="xl:col-span-1 space-y-6">
+                    
+					<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-3">
+                            <span class="material-symbols-outlined text-[#fe6500]">local_shipping</span> Cập nhật trạng thái
+                        </h2>
+                        
+                        <form th:if="${order.status != 'Đã hủy' and order.status != 'ĐÃ HỦY' and order.status != 'Hoàn thành' and order.status != 'HOÀN THÀNH'}" 
+                              th:action="@{/admin/orders/update-status/{id}(id=${order.id})}" method="POST" class="flex flex-col gap-3">
+                            <select name="status" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium focus:ring-[#003f87]">
+                                <option value="CHỜ XÁC NHẬN" th:selected="${order.status == 'Chờ xác nhận' or order.status == 'CHỜ XÁC NHẬN'}">Chờ xác nhận</option>
+                                <option value="ĐANG GIAO" th:selected="${order.status == 'Đang giao' or order.status == 'ĐANG GIAO'}">Đang giao hàng</option>
+                                <option value="HOÀN THÀNH" th:selected="${order.status == 'Hoàn thành' or order.status == 'HOÀN THÀNH'}">Đã giao thành công</option>
+                                <option value="Đã hủy" th:selected="${order.status == 'Đã hủy'}">Hủy đơn hàng</option>
+                            </select>
+                            <button type="submit" class="w-full bg-[#003f87] text-white font-bold py-2 rounded-lg hover:bg-blue-800 transition">
+                                CẬP NHẬT
+                            </button>
+                        </form>
+
+                        <div th:unless="${order.status != 'Đã hủy' and order.status != 'ĐÃ HỦY' and order.status != 'Hoàn thành' and order.status != 'HOÀN THÀNH'}" 
+                             class="bg-gray-50 border border-gray-200 text-gray-600 rounded-lg p-4 text-sm font-medium flex items-start gap-2">
+                            <span class="material-symbols-outlined text-gray-500 shrink-0">lock</span>
+                            <p>Đơn hàng này đã chốt sổ (Hoàn thành / Đã hủy). Hệ thống đã khóa thay đổi trạng thái để đảm bảo dữ liệu.</p>
+                        </div>
+					</div>
+					<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+					    <h2 class="font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-3">
+					        <span class="material-symbols-outlined text-[#003f87]">person</span> Thông tin khách hàng
+					    </h2>
+					    <div class="space-y-4 text-sm">
+					        <div>
+					            <p class="text-gray-500 font-semibold mb-0.5">Tên người nhận</p>
+					            <p class="font-bold text-gray-800" th:text="${order.customerName}">Nguyễn Gia Khiêm</p>
+					        </div>
+					        <div>
+					            <p class="text-gray-500 font-semibold mb-0.5">Số điện thoại</p>
+					            <p class="font-medium text-gray-800" th:text="${order.customerPhone}">0974915205</p>
+					        </div>
+					        <div>
+					            <p class="text-gray-500 font-semibold mb-0.5">Địa chỉ giao hàng</p>
+					            <p class="font-medium text-gray-800" th:text="${order.shippingAddress}">Số 1 ngách 12...</p>
+					        </div>
+					        <div>
+					            <p class="text-gray-500 font-semibold mb-0.5">Ngày đặt hàng</p>
+					            <p class="font-medium text-gray-800" th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy - HH:mm') : ''}">11/06/2026</p>
+					        </div>
+
+					        <div>
+					            <p class="text-gray-500 font-semibold mb-1">Tình trạng thanh toán</p>
+					            <span th:if="${order.paymentStatus == 'ĐÃ THANH TOÁN'}" 
+					                  class="inline-flex items-center gap-1 bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold border border-green-200">
+					                <span class="material-symbols-outlined text-[14px]">check_circle</span> ĐÃ THANH TOÁN
+					            </span>
+					            <span th:unless="${order.paymentStatus == 'ĐÃ THANH TOÁN'}" 
+					                  class="inline-flex items-center gap-1 bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold border border-red-200">
+					                <span class="material-symbols-outlined text-[14px]">pending</span> CHƯA THANH TOÁN
+					            </span>
+					            
+					            <span class="text-xs text-gray-400 font-medium ml-2" 
+					                  th:text="'(' + ${order.paymentMethod} + ')'">(ONLINE hoặc COD)</span>
+					        </div>
+
+					        <div>
+					            <p class="text-gray-500 font-semibold mb-0.5">Ghi chú của khách</p>
+					            <div class="bg-yellow-50 border border-yellow-200 p-3 rounded-lg text-yellow-800 italic" 
+					                 th:text="${order.note != null and !order.note.isEmpty() ? order.note : 'Không có ghi chú.'}"></div>
+					        </div>
+					    </div>
+					</div>
+                </div>
+
+                <div class="xl:col-span-2">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <h2 class="font-bold text-gray-800 p-6 bg-gray-50 border-b flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#003f87]">inventory_2</span> Sản phẩm trong đơn
+                        </h2>
+                        
+                        <div class="p-6">
+                            <div class="space-y-6">
+                                <div th:each="item : ${order.orderDetails}" class="flex flex-col gap-4 border-b border-gray-200 pb-6 last:border-0 last:pb-0">
+                                    
+                                    <div class="flex flex-col md:flex-row gap-5">
+                                        <div class="w-24 h-24 bg-white border border-gray-200 rounded-lg p-2 flex items-center justify-center shrink-0 shadow-sm">
+                                            <img th:src="${item.laptop.imageUrl}" class="w-full h-full object-contain">
+                                        </div>
+                                        
+                                        <div class="flex-1 flex flex-col justify-center">
+                                            <h3 class="font-bold text-lg text-[#003f87]" th:text="${item.laptop.name}">Laptop</h3>
+                                            
+                                            <div th:if="${item.laptop.modelGroup != null and !item.laptop.modelGroup.isEmpty()}" class="mt-2">
+                                                <span class="font-semibold text-gray-600 text-sm">Mã Model lấy hàng:</span> 
+                                                <span class="font-black text-[#fe6500] bg-orange-100 px-2.5 py-1 rounded border border-orange-200" th:text="${item.laptop.modelGroup}"></span>
+                                            </div>
+                                            
+                                            <div class="flex justify-between items-end mt-4">
+                                                <div class="text-sm font-medium text-gray-600">
+                                                    Đơn giá: <span th:text="${#numbers.formatInteger(item.price, 3, 'POINT')} + ' ₫'"></span>
+                                                    <span class="mx-2 font-bold text-black text-lg">x <span th:text="${item.quantity}">1</span></span>
+                                                </div>
+                                                <div class="font-black text-red-600 text-lg" th:text="${#numbers.formatInteger(item.price * item.quantity, 3, 'POINT')} + ' ₫'"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-2 border border-gray-200 rounded-lg text-sm overflow-hidden bg-white">
+                                        <div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 font-bold text-gray-700 flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-[18px]">memory</span> Thông số kỹ thuật chi tiết
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
+                                            <div class="divide-y divide-gray-100">
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.cpu != null and !item.laptop.cpu.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">CPU</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.cpu}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.ram != null and !item.laptop.ram.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">RAM</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.ram}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.storage != null and !item.laptop.storage.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">Ổ cứng</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.storage}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.vga != null and !item.laptop.vga.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">VGA</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.vga}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.screen != null and !item.laptop.screen.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">Màn hình</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.screen}"></span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="divide-y divide-gray-100">
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.operatingSystem != null and !item.laptop.operatingSystem.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">Hệ điều hành</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.operatingSystem}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.webcam != null and !item.laptop.webcam.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">Webcam</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.webcam}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.battery != null and !item.laptop.battery.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">Pin</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.battery}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.weight != null and !item.laptop.weight.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">Trọng lượng</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium" th:text="${item.laptop.weight}"></span>
+                                                </div>
+                                                <div class="flex px-4 py-2.5 hover:bg-gray-50" th:if="${item.laptop.ports != null and !item.laptop.ports.isEmpty()}">
+                                                    <span class="w-1/3 text-gray-500 font-semibold shrink-0">Cổng kết nối</span>
+                                                    <span class="w-2/3 text-gray-800 font-medium whitespace-pre-line leading-relaxed" th:text="${item.laptop.ports}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-6 border-t border-gray-200">
+                                <div class="flex justify-between items-center text-sm mb-2">
+                                    <span class="text-gray-500 font-medium">Tạm tính:</span>
+                                    <span class="font-bold text-gray-800" th:text="${#numbers.formatInteger(order.totalAmount, 3, 'POINT')} + ' ₫'"></span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm mb-4">
+                                    <span class="text-gray-500 font-medium">Phí vận chuyển:</span>
+                                    <span class="font-bold text-gray-800">Miễn phí</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                    <span class="font-black text-gray-800 text-lg">TỔNG CỘNG:</span>
+                                    <span class="font-black text-red-600 text-2xl" th:text="${#numbers.formatInteger(order.totalAmount, 3, 'POINT')} + ' ₫'"></span>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

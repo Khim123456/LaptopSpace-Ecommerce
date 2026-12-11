@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Phân loại - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden text-gray-800">
+
+    <div th:replace="~{admin/fragments/sidebar :: sidebar('categories')}"></div>
+
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8 shrink-0 z-10 shadow-sm relative">
+            <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#003f87]">category</span> Quản lý Phân loại & Thương hiệu
+            </h1>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <div class="flex flex-col gap-6">
+                    
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-lg font-bold text-[#003f87] mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">add_circle</span> Thêm Danh mục mới
+                        </h2>
+                        <form th:action="@{/admin/categories/save}" method="POST" class="flex items-center gap-3">
+                            <input name="name" required type="text" class="flex-1 border-gray-300 bg-gray-50 rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 focus:ring-[#003f87] transition font-medium" placeholder="VD: Laptop Gaming, Văn Phòng..."/>
+                            <button type="submit" class="bg-[#003f87] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-blue-800 transition shadow-md whitespace-nowrap">
+                                THÊM
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-blue-50/50 text-gray-500 text-[11px] uppercase tracking-wider border-b border-gray-200">
+                                    <th class="p-4 font-bold text-center w-16">ID</th>
+                                    <th class="p-4 font-bold">Tên Danh mục</th>
+                                    <th class="p-4 font-bold text-center w-24">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                <tr th:each="cat : ${categories}" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                                    <td class="p-4 text-center text-gray-400 font-bold" th:text="'#' + ${cat.id}">#1</td>
+                                    <td class="p-4 font-black text-[#003f87] text-base" th:text="${cat.name}">Tên DM</td>
+                                    <td class="p-4 text-center">
+                                        <a th:href="@{/admin/categories/delete/{id}(id=${cat.id})}" class="w-8 h-8 rounded bg-red-50 text-red-600 hover:bg-red-600 hover:text-white font-semibold inline-flex items-center justify-center transition shadow-sm" title="Xóa" onclick="return confirm('Xóa danh mục này có thể làm lỗi các laptop đang dùng nó. Bạn có chắc chắn xóa?');">
+                                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(categories)}">
+                                    <td colspan="3" class="p-8 text-center text-gray-500">Chưa có danh mục nào.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-6">
+                    
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-lg font-bold text-orange-600 mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">add_circle</span> Thêm Thương hiệu (Hãng)
+                        </h2>
+                        <form th:action="@{/admin/brands/save}" method="POST" class="flex items-center gap-3">
+                            <input name="name" required type="text" class="flex-1 border-gray-300 bg-gray-50 rounded-xl px-4 py-2.5 focus:bg-white focus:ring-2 focus:ring-orange-500 transition font-medium" placeholder="VD: ASUS, Dell, HP..."/>
+                            <button type="submit" class="bg-orange-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-orange-700 transition shadow-md whitespace-nowrap">
+                                THÊM
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-orange-50/50 text-gray-500 text-[11px] uppercase tracking-wider border-b border-gray-200">
+                                    <th class="p-4 font-bold text-center w-16">ID</th>
+                                    <th class="p-4 font-bold">Tên Thương hiệu</th>
+                                    <th class="p-4 font-bold text-center w-24">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                <tr th:each="b : ${brands}" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                                    <td class="p-4 text-center text-gray-400 font-bold" th:text="'#' + ${b.id}">#1</td>
+                                    <td class="p-4 font-black text-orange-600 text-base" th:text="${b.name}">Tên Hãng</td>
+                                    <td class="p-4 text-center">
+                                        <a th:href="@{/admin/brands/delete/{id}(id=${b.id})}" class="w-8 h-8 rounded bg-red-50 text-red-600 hover:bg-red-600 hover:text-white font-semibold inline-flex items-center justify-center transition shadow-sm" title="Xóa" onclick="return confirm('Xóa hãng này có thể làm lỗi các laptop đang dùng nó. Bạn có chắc chắn xóa?');">
+                                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(brands)}">
+                                    <td colspan="3" class="p-8 text-center text-gray-500">Chưa có thương hiệu nào.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+	
+	<script th:inline="javascript">
+        /*<![CDATA[*/
+        var errorMsg = /*[[${errorMsg}]]*/ null;
+        var successMsg = /*[[${successMsg}]]*/ null;
+        
+        if (errorMsg) {
+            alert(errorMsg);
+        } else if (successMsg) {
+            // Uncomment dòng dưới nếu ông muốn nó báo cả lúc thêm/xóa thành công
+            // alert(successMsg); 
+        }
+        /*]]>*/
+    </script>
+
+</body>
+</html>

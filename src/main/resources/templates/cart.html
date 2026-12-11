@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Giỏ hàng - LaptopSpace</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#003f87", "on-primary": "#ffffff", "primary-container": "#0056b3",
+                        "secondary": "#a33e00", "on-secondary": "#ffffff", "secondary-container": "#fe6500",
+                        "error": "#ba1a1a", "on-error": "#ffffff", "error-container": "#ffdad6",
+                        "background": "#f8f9fa", "on-background": "#191c1d",
+                        "surface": "#f8f9fa", "on-surface": "#191c1d", "on-surface-variant": "#424752",
+                        "surface-container-lowest": "#ffffff", "surface-container-low": "#f3f4f5",
+                        "surface-container": "#edeeef", "surface-container-high": "#e7e8e9",
+                        "outline": "#727784", "outline-variant": "#c2c6d4"
+                    },
+                    "spacing": { "stack-xl": "48px", "stack-lg": "24px", "stack-md": "16px", "stack-sm": "8px", "stack-xs": "4px", "margin-desktop": "48px", "margin-mobile": "16px", "gutter": "24px", "container-max": "1240px" },
+                    "fontFamily": { "body-md": ["Inter"], "headline-lg": ["Inter"], "label-lg": ["Inter"], "body-sm": ["Inter"], "label-md": ["Inter"], "price-lg": ["Inter"], "headline-md": ["Inter"], "headline-sm": ["Inter"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .product-card-hover:hover { box-shadow: 0px 4px 12px rgba(0,0,0,0.08); }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        /* Thêm class để hiển thị mờ khi hết hàng */
+        .out-of-stock-row { opacity: 0.6; filter: grayscale(100%); background-color: #f3f4f6; pointer-events: none; }
+        .out-of-stock-row .enable-clicks { pointer-events: auto; } /* Để vẫn cho bấm nút Xóa */
+        /* Hiệu ứng loading mượt mà */
+        .cart-loading { opacity: 0.5; pointer-events: none; filter: blur(1px); transition: all 0.2s; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main id="cart-main-container" class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-xl flex-grow w-full">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-stack-lg gap-4">
+            <h1 class="font-headline-lg text-headline-lg flex items-center gap-2">
+                <span class="material-symbols-outlined text-3xl text-primary">shopping_cart</span> Giỏ hàng của bạn
+            </h1>
+            
+            <div th:unless="${#lists.isEmpty(cartItems)}" class="flex items-center gap-3">
+                <a th:href="@{/cart/cleanup}" class="action-link flex items-center gap-1.5 px-4 py-2 border-2 border-red-300 text-red-500 font-bold text-sm rounded-xl hover:bg-red-50 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">cleaning_services</span> Dọn dẹp SP lỗi
+                </a>
+                <a th:href="@{/cart/clear}" class="action-link flex items-center gap-1.5 px-4 py-2 border-2 border-gray-300 text-gray-500 font-bold text-sm rounded-xl hover:bg-gray-100 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">delete_sweep</span> Xóa tất cả
+                </a>
+            </div>
+        </div>
+        
+        <div th:if="${errorMsg != null}" class="bg-red-50 text-red-600 p-4 rounded-xl border border-red-200 mb-6 font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">error</span> <span th:text="${errorMsg}"></span>
+        </div>
+        <div th:if="${successMsg != null}" class="bg-green-50 text-green-600 p-4 rounded-xl border border-green-200 mb-6 font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">check_circle</span> <span th:text="${successMsg}"></span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(cartItems)}" class="text-center bg-surface-container-lowest p-12 rounded-xl border border-outline-variant shadow-sm">
+            <span class="material-symbols-outlined text-6xl text-outline mb-4">remove_shopping_cart</span>
+            <h2 class="font-headline-sm text-headline-sm text-on-surface mb-2">Giỏ hàng đang trống</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant mb-6">Hãy quay lại trang chủ và chọn cho mình những sản phẩm ưng ý nhé.</p>
+            <a th:href="@{/}" class="bg-primary text-on-primary px-6 py-3 rounded-lg font-label-lg text-label-lg hover:bg-primary-container transition">Tiếp tục mua sắm</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(cartItems)}" class="flex flex-col lg:flex-row gap-gutter">
+            <div class="flex-grow space-y-stack-md w-full">
+                
+                <div class="hidden md:grid grid-cols-12 gap-4 pb-4 border-b border-outline-variant text-on-surface-variant font-label-lg text-label-lg">
+                    <div class="col-span-6 flex items-center gap-3">
+                        <input type="checkbox" id="check-all" class="w-5 h-5 rounded border-outline-variant text-primary cursor-pointer focus:ring-primary">
+                        <span>SẢN PHẨM</span>
+                    </div>
+                    <div class="col-span-2 text-center">GIÁ TIỀN</div>
+                    <div class="col-span-2 text-center">SỐ LƯỢNG</div>
+                    <div class="col-span-2 text-right">TỔNG</div>
+                </div>
+
+                <div th:each="item : ${cartItems}" 
+                     class="product-row grid grid-cols-1 md:grid-cols-12 gap-4 items-center py-stack-md bg-surface-container-lowest border border-outline-variant p-4 rounded-xl transition-all"
+                     th:classappend="${!item.laptop.active or item.laptop.stockQuantity <= 0 ? 'out-of-stock-row' : 'product-card-hover'}">
+                    
+                    <div class="col-span-1 md:col-span-6 flex items-start gap-4">
+                        <div class="mt-8 enable-clicks">
+                            <input type="checkbox" class="item-checkbox w-5 h-5 rounded border-outline-variant text-primary cursor-pointer focus:ring-primary" 
+                                   th:value="${item.id}"
+                                   th:data-price="${item.laptop.discountPrice != null ? item.laptop.discountPrice : item.laptop.price}"
+                                   th:data-qty="${item.quantity}"
+                                   th:disabled="${!item.laptop.active or item.laptop.stockQuantity <= 0}">
+                        </div>
+
+                        <img th:src="${item.laptop.imageUrl}" class="w-24 h-24 mt-2 object-contain bg-white rounded-lg border border-outline-variant shrink-0">
+                        
+                        <div class="flex flex-col h-full enable-clicks">
+                            <a th:if="${item.laptop.active and item.laptop.stockQuantity > 0}" th:href="@{/laptop/{id}(id=${item.laptop.id})}" class="font-bold text-primary hover:underline line-clamp-2" th:text="${item.laptop.name}">Laptop</a>
+                            <span th:unless="${item.laptop.active and item.laptop.stockQuantity > 0}" class="font-bold text-gray-600 line-clamp-2" th:text="${item.laptop.name}">Laptop</span>
+                            
+                            <div th:if="${!item.laptop.active or item.laptop.stockQuantity <= 0}" class="mt-1 text-[11px] font-bold text-red-500 bg-red-50 w-fit px-2 py-0.5 rounded border border-red-100">
+                                Sản phẩm đã hết hàng hoặc ngừng kinh doanh
+                            </div>
+
+                            <a th:href="@{/cart/remove/{id}(id=${item.id})}" class="action-link mt-auto pt-2 text-error font-label-md text-label-md flex items-center gap-1 hover:underline w-fit">
+                                <span class="material-symbols-outlined text-[18px]">delete</span> Xóa
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 text-center">
+                        <div class="font-price-lg text-[15px] font-bold text-secondary" th:text="${item.laptop.discountPrice != null ? #numbers.formatInteger(item.laptop.discountPrice, 3, 'POINT') : #numbers.formatInteger(item.laptop.price, 3, 'POINT')} + '₫'">0₫</div>
+                        <div th:if="${item.laptop.discountPrice != null}" class="text-[12px] text-gray-400 line-through" th:text="${#numbers.formatInteger(item.laptop.price, 3, 'POINT')} + '₫'">0₫</div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 flex flex-col items-center gap-1 enable-clicks">
+                        <form th:action="@{/cart/update}" method="POST" class="ajax-form flex items-center border border-outline-variant rounded-lg overflow-hidden h-9 bg-white"
+                              th:if="${item.laptop.active and item.laptop.stockQuantity > 0}">
+                            <input type="hidden" name="itemId" th:value="${item.id}">
+                            
+                            <button type="button" class="btn-minus px-3 hover:bg-surface-container-low h-full transition font-bold text-gray-600">-</button>
+                            
+                            <input type="number" name="quantity" class="qty-input w-10 text-center border-none focus:ring-0 text-sm font-bold bg-white text-gray-800 p-0" 
+                                   th:value="${item.quantity}" min="1" th:max="${item.laptop.stockQuantity}">
+                            
+                            <button type="button" class="btn-plus px-3 hover:bg-surface-container-low h-full transition font-bold text-gray-600">+</button>
+                        </form>
+
+                        <div th:unless="${item.laptop.active and item.laptop.stockQuantity > 0}" class="flex items-center border border-gray-200 rounded-lg h-9 bg-gray-50 px-4 font-bold text-gray-400">
+                            0
+                        </div>
+
+                        <span th:if="${item.laptop.active and item.quantity >= item.laptop.stockQuantity}" class="text-[10px] text-[#fe6500] font-bold text-center leading-tight">
+                            Tối đa <span th:text="${item.laptop.stockQuantity}"></span> sp trong kho
+                        </span>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 text-right font-price-lg text-price-lg text-primary font-bold row-total">
+                        <span th:if="${!item.laptop.active or item.laptop.stockQuantity <= 0}" class="text-gray-400">0₫</span>
+                        <span th:if="${item.laptop.active and item.laptop.stockQuantity > 0}" th:text="${#numbers.formatInteger((item.laptop.discountPrice != null ? item.laptop.discountPrice : item.laptop.price) * item.quantity, 3, 'POINT')} + '₫'">0₫</span>
+                    </div>
+                </div>
+
+                <div class="mt-stack-lg pt-stack-lg">
+                    <div class="flex flex-col md:flex-row justify-between items-center bg-surface-container-low p-6 rounded-xl mb-6 border border-outline-variant shadow-sm">
+                        <div class="text-on-surface-variant font-body-md mb-2 md:mb-0 text-lg">
+                            Tổng thanh toán (<span id="selected-count" class="font-bold text-[#ba1a1a]">0</span> sản phẩm):
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div id="selected-total" class="text-3xl font-black text-[#ba1a1a]">0₫</div>
+                            <button id="btn-checkout" class="bg-[#fe6500] hover:bg-[#a33e00] text-white px-8 py-3.5 rounded-xl font-bold text-lg transition-all active:scale-95 shadow-md flex items-center gap-2">
+                                ĐẶT HÀNG <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+                    <a th:href="@{/}" class="inline-flex items-center gap-1 font-body-md text-sm font-bold text-gray-500 hover:text-[#003f87] transition-colors group">
+                        <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                        Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function initCartEvents() {
+            const checkAllBtn = document.getElementById('check-all');
+            const itemCheckboxes = document.querySelectorAll('.item-checkbox:not(:disabled)');
+            const checkoutBtn = document.getElementById('btn-checkout');
+            
+            function updateCheckAllState() {
+                if (checkAllBtn) {
+                    if (itemCheckboxes.length === 0) {
+                        checkAllBtn.checked = false;
+                    } else {
+                        const allChecked = Array.from(itemCheckboxes).every(cb => cb.checked);
+                        checkAllBtn.checked = allChecked;
+                    }
+                }
+            }
+
+            function calculateTotal() {
+                let totalAmount = 0;
+                let count = 0;
+                itemCheckboxes.forEach((checkbox) => {
+                    if (checkbox.checked) {
+                        const quantity = parseInt(checkbox.dataset.qty) || 1;
+                        const price = parseFloat(checkbox.dataset.price);
+                        totalAmount += (price * quantity);
+                        count += 1;
+                    }
+                });
+                const selectedCount = document.getElementById('selected-count');
+                const selectedTotal = document.getElementById('selected-total');
+                if(selectedCount) selectedCount.innerText = count;
+                if(selectedTotal) selectedTotal.innerText = totalAmount.toLocaleString('vi-VN') + '₫';
+            }
+
+            if(checkAllBtn) {
+                checkAllBtn.addEventListener('change', (e) => {
+                    itemCheckboxes.forEach(cb => cb.checked = e.target.checked);
+                    calculateTotal();
+                });
+            }
+
+            itemCheckboxes.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    updateCheckAllState();
+                    calculateTotal();
+                });
+            });
+            
+            updateCheckAllState();
+            
+            if(checkoutBtn) {
+                checkoutBtn.addEventListener('click', () => {
+                    const selectedIds = [];
+                    itemCheckboxes.forEach(cb => { if(cb.checked) selectedIds.push(cb.value); });
+                    if(selectedIds.length === 0) {
+                        alert('Vui lòng tích chọn ít nhất 1 sản phẩm hợp lệ để thanh toán!');
+                        return;
+                    }
+                    window.location.href = '/checkout?selectedIds=' + selectedIds.join(',');
+                });
+            }
+
+            document.querySelectorAll('.btn-minus').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.nextElementSibling;
+                    input.stepDown();
+                    input.dispatchEvent(new Event('change')); // Kích hoạt sự kiện change để xử lý
+                });
+            });
+
+            document.querySelectorAll('.btn-plus').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.previousElementSibling;
+                    input.stepUp();
+                    input.dispatchEvent(new Event('change'));
+                });
+            });
+
+            document.querySelectorAll('.qty-input').forEach(input => {
+                input.addEventListener('change', function() {
+                    // ĐÃ FIX: TỰ ĐỘNG CHỈNH SỐ LƯỢNG KHI NHẬP QUÁ TỒN KHO TRƯỚC KHI SUBMIT
+                    let max = parseInt(this.getAttribute('max'));
+                    let val = parseInt(this.value);
+                    
+                    if (val > max) {
+                        this.value = max; // Ép về max
+                    }
+                    if (val < 1) {
+                        this.value = 1; // Ép về 1
+                    }
+
+                    const form = this.closest('.ajax-form');
+                    processAjaxRequest(form.action, {
+                        method: 'POST',
+                        body: new URLSearchParams(new FormData(form))
+                    });
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCartEvents();
+
+            document.body.addEventListener('click', function(e) {
+                const link = e.target.closest('.action-link');
+                if (link) {
+                    e.preventDefault();
+                    if (link.href.includes('/cart/clear') && !confirm('Xác nhận làm trống toàn bộ giỏ hàng của bạn?')) return;
+                    if (link.href.includes('/cart/cleanup') && !confirm('Bạn có chắc chắn muốn dọn dẹp toàn bộ sản phẩm lỗi khỏi giỏ không?')) return;
+
+                    processAjaxRequest(link.href, { method: 'GET' });
+                }
+            });
+        });
+
+        function processAjaxRequest(url, options) {
+            const mainEl = document.getElementById('cart-main-container');
+            if(mainEl) mainEl.classList.add('cart-loading');
+            document.body.style.cursor = 'wait';
+
+            fetch(url, options)
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    const newMain = doc.getElementById('cart-main-container');
+                    if (newMain && mainEl) {
+                        mainEl.innerHTML = newMain.innerHTML;
+                    }
+
+                    const newBadge = doc.getElementById('cart-badge');
+                    const oldBadge = document.getElementById('cart-badge');
+                    if (newBadge && oldBadge) {
+                        oldBadge.innerText = newBadge.innerText;
+                        oldBadge.classList.add('scale-150', 'bg-green-500');
+                        setTimeout(() => oldBadge.classList.remove('scale-150', 'bg-green-500'), 300);
+                    }
+
+                    if(mainEl) mainEl.classList.remove('cart-loading');
+                    document.body.style.cursor = 'default';
+                    initCartEvents();
+                })
+                .catch(error => {
+                    console.error('Lỗi kết nối:', error);
+                    window.location.reload(); 
+                });
+        }
+    </script>
+	
+</body>
+</html>

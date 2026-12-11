@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+    <footer th:fragment="footer" class="bg-white border-t border-gray-200 w-full mt-auto shrink-0 z-40 relative">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 px-4 md:px-8 py-12 max-w-[1240px] mx-auto">
+            
+            <div class="flex flex-col gap-4">
+                <span class="text-2xl font-black text-[#003f87]">
+                    LaptopSpace
+                </span>
+                <p class="text-sm text-gray-500 leading-relaxed pr-4">
+                    Chuyên cung cấp các dòng laptop chính hãng, uy tín và chất lượng tại Việt Nam.
+                </p>
+            </div>
+            
+            <div class="flex flex-col gap-3">
+                <h4 class="text-base font-bold text-gray-800 mb-2">Hỗ Trợ Khách Hàng</h4>
+                <a th:href="@{/about#bao-hanh}" class="text-sm text-gray-500 hover:text-[#fe6500] hover:underline transition-all">Chính sách bảo hành</a>
+                <a th:href="@{/}" class="text-sm text-gray-500 hover:text-[#fe6500] hover:underline transition-all">Hướng dẫn thanh toán</a>
+            </div>
+            
+            <div class="flex flex-col gap-3">
+                <h4 class="text-base font-bold text-gray-800 mb-2">Về LaptopSpace</h4>
+                <a th:href="@{/contact}" class="text-sm text-gray-500 hover:text-[#fe6500] hover:underline transition-all">Hệ thống cửa hàng</a>
+                <a th:href="@{/}" class="text-sm text-gray-500 hover:text-[#fe6500] hover:underline transition-all">Tuyển dụng</a>
+            </div>
+            
+            <div class="flex flex-col gap-3">
+                <h4 class="text-base font-bold text-gray-800 mb-2">Liên Hệ</h4>
+                <a th:href="@{/contact}" class="text-sm text-gray-500 hover:text-[#fe6500] hover:underline transition-all flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">call</span>
+                    Tổng đài hỗ trợ: 1800 xxxx
+                </a>
+                <div class="flex gap-4 mt-2">
+                    <a href="#" class="w-8 h-8 rounded-full bg-blue-50 text-[#003f87] flex items-center justify-center font-bold text-xs hover:bg-[#003f87] hover:text-white transition">FB</a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center font-bold text-xs hover:bg-red-600 hover:text-white transition">YT</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="border-t border-gray-100 py-6 text-center bg-gray-50">
+            <p class="text-sm text-gray-500 font-medium">
+                © 2026 LaptopSpace Vietnam. All rights reserved. <br class="md:hidden">
+                Thực hiện bởi Nhóm 17 - Lập trình Web bằng Java
+            </p>
+        </div>
+        
+        <style>
+            body {
+                display: flex !important;
+                flex-direction: column !important;
+                min-height: 100vh !important;
+            }
+            main, .flex-grow {
+                flex: 1 0 auto !important;
+            }
+        </style>
+
+        <script>
+        function addLaptopToCompare(laptopId) {
+            let compareList = JSON.parse(localStorage.getItem('compareList')) || [];
+            if(compareList.includes(laptopId)) {
+                alert("Sản phẩm này đã có trong danh sách so sánh!");
+                return;
+            }
+            if(compareList.length >= 3) {
+                alert("Chỉ được so sánh tối đa 3 sản phẩm cùng lúc. Vui lòng xóa bớt máy cũ!");
+                goToComparePage(compareList);
+                return;
+            }
+            compareList.push(laptopId);
+            localStorage.setItem('compareList', JSON.stringify(compareList));
+            
+            if (confirm("Đã thêm vào so sánh! Bạn có muốn đi đến trang so sánh luôn không?")) {
+                goToComparePage(compareList);
+            }
+        }
+
+        function goToComparePage(list) {
+            let url = '/compare?';
+            list.forEach((id, index) => {
+                url += `id${index + 1}=${id}&`;
+            });
+            window.location.href = url;
+        }
+        </script>
+    </footer>
+
+</body>
+</html>

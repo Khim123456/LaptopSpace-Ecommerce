@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Đơn hàng - LaptopSpace Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden text-gray-800">
+
+	<div th:replace="~{admin/fragments/sidebar :: sidebar('orders')}"></div>
+
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8 shrink-0">
+            <h1 class="text-xl font-bold text-gray-800">Danh sách Đơn hàng</h1>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-gray-600">Admin Panel</span>
+                <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-gray-500">shield_person</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col">
+            
+            <div class="mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-200 shrink-0">
+                <form th:action="@{/admin/orders}" method="GET" class="flex flex-col gap-4">
+                    
+                    <div class="flex flex-col md:flex-row gap-4 items-center">
+                        <div class="relative flex-1 w-full max-w-lg">
+                            <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm theo tên khách hàng, số điện thoại..." 
+                                   class="w-full pl-4 pr-12 py-2 border border-gray-300 rounded-lg focus:ring-[#003f87] focus:border-[#003f87] text-sm outline-none transition">
+                            <button type="submit" class="absolute right-1 top-1 w-8 h-8 flex items-center justify-center bg-[#003f87] text-white rounded-md hover:bg-blue-800 transition">
+                                <span class="material-symbols-outlined text-[18px]">search</span>
+                            </button>
+                        </div>
+                        
+                        <div class="w-full md:w-48">
+                            <select name="status" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-[#003f87] focus:border-[#003f87] outline-none cursor-pointer bg-white" onchange="this.form.submit()">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="Chờ xác nhận" th:selected="${status == 'Chờ xác nhận'}">Chờ xác nhận</option>
+                                <option value="Đang giao" th:selected="${status == 'Đang giao'}">Đang giao</option>
+                                <option value="Hoàn thành" th:selected="${status == 'Hoàn thành'}">Hoàn thành</option>
+                                <option value="Đã hủy" th:selected="${status == 'Đã hủy'}">Đã hủy</option>
+                            </select>
+                        </div>
+
+                        <div class="w-full md:w-48">
+                            <select name="sort" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-[#003f87] focus:border-[#003f87] outline-none cursor-pointer bg-white" onchange="this.form.submit()">
+                                <option value="newest" th:selected="${sort == 'newest'}">Mới nhất trước</option>
+                                <option value="oldest" th:selected="${sort == 'oldest'}">Cũ nhất trước</option>
+                            </select>
+                        </div>
+                    </div>
+
+					<div class="flex flex-wrap gap-3 items-center bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <span class="text-sm font-semibold text-gray-600 flex items-center gap-1 shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">calendar_month</span> Lọc theo thời gian đặt:
+                        </span>
+                        
+                        <div class="flex items-center gap-2 text-sm shrink-0">
+                            <span class="text-gray-500">Từ ngày</span>
+                            <input type="date" name="startDate" th:value="${startDate}"
+                                   class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:ring-[#003f87] focus:border-[#003f87] outline-none cursor-pointer text-gray-700 shadow-sm">
+                            <span class="text-gray-500">đến ngày</span>
+                            <input type="date" name="endDate" th:value="${endDate}"
+                                   class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:ring-[#003f87] focus:border-[#003f87] outline-none cursor-pointer text-gray-700 shadow-sm">
+                            
+                            <button type="submit" class="bg-[#003f87] text-white px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-blue-800 transition shadow-sm ml-2">
+                                Lọc
+                            </button>
+							
+							<a th:href="@{/admin/orders}" class="bg-red-50 text-red-600 px-4 py-1.5 rounded-md text-sm font-bold hover:bg-red-100 transition border border-red-200 flex items-center gap-1 shrink-0 shadow-sm">
+	                            <span class="material-symbols-outlined text-[18px]">mop</span> Xóa lọc
+	                        </a>
+							
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col flex-1 overflow-hidden">
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse min-w-[950px]">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-600 text-sm uppercase tracking-wide border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+                                <th class="p-4 font-semibold w-24 text-center">Mã ĐH</th>
+                                <th class="p-4 font-semibold w-44">Ngày đặt</th>
+                                <th class="p-4 font-semibold w-[30%]">Khách hàng</th>
+                                <th class="p-4 font-semibold w-40">Tổng tiền</th>
+                                <th class="p-4 font-semibold w-48 text-center">Trạng thái</th>
+                                <th class="p-4 font-semibold w-28 text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr th:each="order : ${orders}" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                                <td class="p-4 font-bold text-[#003f87] text-center" th:text="'#' + ${order.id}">#1</td>
+                                <td class="p-4 text-gray-500 font-medium" th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm') : ''}">01/01/2026</td>
+                                <td class="p-4">
+                                    <div class="font-bold text-gray-800 text-base" th:text="${order.customerName}">Tên KH</div>
+                                    <div class="text-gray-500 font-semibold text-xs mt-1 flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[14px]">call</span> <span th:text="${order.customerPhone}">090...</span>
+                                    </div>
+                                </td>
+                                <td class="p-4 font-black text-red-600 text-base" th:text="${#numbers.formatInteger(order.totalAmount, 3, 'POINT')} + ' ₫'">0₫</td>
+                                
+                                <td class="p-4 text-center">
+                                    <form th:if="${order.status != 'Đã hủy' and order.status != 'ĐÃ HỦY' and order.status != 'Hoàn thành' and order.status != 'HOÀN THÀNH'}" 
+                                          th:action="@{/admin/orders/update-status/{id}(id=${order.id})}" method="POST" class="m-0">
+                                        <select name="status" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm bg-white focus:ring-[#003f87] focus:border-[#003f87] outline-none font-bold text-gray-700 shadow-sm cursor-pointer" onchange="this.form.submit()">
+                                            <option value="Chờ xác nhận" th:selected="${order.status == 'Chờ xác nhận' or order.status == 'CHỜ XÁC NHẬN'}">Chờ xác nhận</option>
+                                            <option value="Đang giao" th:selected="${order.status == 'Đang giao' or order.status == 'ĐANG GIAO'}">Đang giao</option>
+                                            <option value="Hoàn thành" th:selected="${order.status == 'Hoàn thành' or order.status == 'HOÀN THÀNH'}">Hoàn thành</option>
+                                            <option value="Đã hủy" th:selected="${order.status == 'Đã hủy' or order.status == 'ĐÃ HỦY'}">Đã hủy</option>
+                                        </select>
+                                    </form>
+                                    
+                                    <div th:if="${order.status == 'Đã hủy' or order.status == 'ĐÃ HỦY'}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 font-bold text-xs w-full shadow-sm">
+                                        <span class="material-symbols-outlined text-[16px]">cancel</span> Đã hủy
+                                    </div>
+
+                                    <div th:if="${order.status == 'Hoàn thành' or order.status == 'HOÀN THÀNH'}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-green-200 bg-green-50 text-green-700 font-bold text-xs w-full shadow-sm">
+                                        <span class="material-symbols-outlined text-[16px]">check_circle</span> Hoàn thành
+                                    </div>
+                                </td>
+                                
+                                <td class="p-4 text-center">
+                                    <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="inline-flex items-center justify-center gap-1 px-4 py-2 bg-blue-50 text-[#003f87] hover:bg-[#003f87] hover:text-white rounded-lg font-bold transition-all">
+                                        <span class="material-symbols-outlined text-[18px]">visibility</span> Xem
+                                    </a>
+                                </td>
+                            </tr>
+                            
+                            <tr th:if="${#lists.isEmpty(orders)}">
+                                <td colspan="6" class="p-16 text-center">
+                                    <span class="material-symbols-outlined text-6xl text-gray-300 block mb-4">receipt_long</span>
+                                    <span class="text-gray-600 font-bold text-lg">Không tìm thấy đơn hàng nào khớp với bộ lọc.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center shrink-0">
+                    <div class="text-sm text-gray-600 font-medium">
+                        Trang <span class="font-bold text-[#003f87]" th:text="${currentPage != null ? currentPage + 1 : 1}">1</span> / <span class="font-bold text-[#003f87]" th:text="${totalPages != null and totalPages > 0 ? totalPages : 1}">1</span>
+                    </div>
+                    
+                    <div th:if="${totalPages != null and totalPages > 1}" class="flex items-center gap-1.5">
+                        <a th:if="${currentPage > 0}" th:href="@{/admin/orders(keyword=${keyword}, status=${status}, startDate=${startDate}, endDate=${endDate}, sort=${sort}, page=0)}" 
+                           class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-100 hover:text-[#003f87] transition shadow-sm" title="Trang đầu">
+                            <span class="material-symbols-outlined text-[18px]">keyboard_double_arrow_left</span>
+                        </a>
+
+                        <a th:if="${currentPage > 0}" th:href="@{/admin/orders(keyword=${keyword}, status=${status}, startDate=${startDate}, endDate=${endDate}, sort=${sort}, page=${currentPage - 1})}" 
+                           class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-100 hover:text-[#003f87] transition shadow-sm" title="Lùi">
+                            <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                        </a>
+                        
+                        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                           th:href="@{/admin/orders(keyword=${keyword}, status=${status}, startDate=${startDate}, endDate=${endDate}, sort=${sort}, page=${i})}"
+                           th:text="${i + 1}"
+                           th:classappend="${i == currentPage ? 'bg-[#003f87] text-white font-bold border-[#003f87] shadow-md scale-105' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'}"
+                           class="w-8 h-8 flex items-center justify-center rounded-lg border transition">1</a>
+
+                        <a th:if="${currentPage < totalPages - 1}" th:href="@{/admin/orders(keyword=${keyword}, status=${status}, startDate=${startDate}, endDate=${endDate}, sort=${sort}, page=${currentPage + 1})}" 
+                           class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-100 hover:text-[#003f87] transition shadow-sm" title="Tiến">
+                            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                        </a>
+
+                        <a th:if="${currentPage < totalPages - 1}" th:href="@{/admin/orders(keyword=${keyword}, status=${status}, startDate=${startDate}, endDate=${endDate}, sort=${sort}, page=${totalPages - 1})}" 
+                           class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-100 hover:text-[#003f87] transition shadow-sm" title="Trang cuối">
+                            <span class="material-symbols-outlined text-[18px]">keyboard_double_arrow_right</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

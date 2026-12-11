@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>So sánh Laptop - LaptopSpace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <style> body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; } </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="max-w-[1240px] mx-auto px-4 py-8 flex-grow w-full">
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="text-2xl font-black text-gray-800">So sánh sản phẩm chi tiết</h1>
+            <button onclick="clearCompare()" class="text-red-500 hover:text-red-700 font-bold text-sm flex items-center gap-1">
+                <span class="material-symbols-outlined text-[18px]">delete</span> Xóa danh sách so sánh
+            </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[800px]">
+                <thead>
+                    <tr>
+                        <th class="w-1/4 bg-gray-50 border-r border-gray-200 p-4 align-bottom"></th>
+                        
+                        <th th:each="laptop, stat : ${ {laptop1, laptop2, laptop3} }" class="w-1/4 border-r border-gray-200 last:border-r-0 p-4 align-bottom relative font-normal">
+                            
+                            <div th:if="${laptop != null}" class="flex flex-col items-center justify-end text-center h-64">
+                                <button th:onclick="'removeItem(' + ${stat.index + 1} + ')'" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center transition z-10">
+                                    <span class="material-symbols-outlined text-[18px]">close</span>
+                                </button>
+
+                                <img th:src="${laptop.imageUrl}" class="w-40 h-40 object-contain mb-4">
+                                <a th:href="@{/laptop/{id}(id=${laptop.id})}" class="font-bold text-[#003f87] hover:underline text-sm h-10 line-clamp-2" th:text="${laptop.name}">Tên SP</a>
+                                <a th:href="@{/cart/add/{id}(id=${laptop.id})}" class="mt-2 w-full py-2 bg-[#fe6500] text-white font-bold text-sm rounded-lg hover:bg-[#e65a00] transition inline-block">Thêm vào giỏ</a>
+                            </div>
+
+                            <div th:unless="${laptop != null}" class="h-64 flex flex-col items-center justify-center opacity-50">
+                                <div class="w-32 h-32 bg-gray-100 rounded-full flex items-center justify-center mb-4 border-2 border-dashed border-gray-300">
+                                    <span class="material-symbols-outlined text-4xl text-gray-400">laptop_mac</span>
+                                </div>
+                                <p class="text-sm font-bold text-gray-500 mb-2">Chưa có sản phẩm</p>
+                                <a th:href="@{/}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-bold text-gray-600 hover:text-[#003f87] hover:border-[#003f87] transition">Thêm máy</a>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm text-gray-800">
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">Giá bán</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle font-bold text-red-600">
+                            <span th:if="${laptop != null}" th:text="${laptop.discountPrice != null ? #numbers.formatInteger(laptop.discountPrice, 3, 'POINT') : #numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'"></span>
+                        </td>
+                    </tr>
+                    
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">CPU</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle">
+                            <span th:if="${laptop != null}" th:text="${laptop.cpu != null ? laptop.cpu : '-'}"></span>
+                        </td>
+                    </tr>
+
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">RAM</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle">
+                            <span th:if="${laptop != null}" th:text="${laptop.ram != null ? laptop.ram : '-'}"></span>
+                        </td>
+                    </tr>
+
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">Ổ cứng</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle">
+                            <span th:if="${laptop != null}" th:text="${laptop.storage != null ? laptop.storage : '-'}"></span>
+                        </td>
+                    </tr>
+
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">Card VGA</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle">
+                            <span th:if="${laptop != null}" th:text="${laptop.vga != null ? laptop.vga : '-'}"></span>
+                        </td>
+                    </tr>
+
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">Màn hình</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle">
+                            <span th:if="${laptop != null}" th:text="${laptop.screen != null ? laptop.screen : '-'}"></span>
+                        </td>
+                    </tr>
+
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">Pin</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle">
+                            <span th:if="${laptop != null}" th:text="${laptop.battery != null ? laptop.battery : '-'}"></span>
+                        </td>
+                    </tr>
+
+                    <tr class="border-t border-gray-200">
+                        <th class="bg-gray-50 border-r border-gray-200 p-4 font-bold text-gray-600 align-middle">Trọng lượng</th>
+                        <td th:each="laptop : ${ {laptop1, laptop2, laptop3} }" class="border-r border-gray-200 last:border-r-0 p-4 align-middle">
+                            <span th:if="${laptop != null}" th:text="${laptop.weight != null ? laptop.weight : '-'}"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        // Xóa sạch danh sách
+        function clearCompare() {
+            localStorage.removeItem('compareList');
+            window.location.href = '/compare';
+        }
+
+        // Xóa 1 máy cụ thể (Theo thứ tự 1, 2, 3)
+        function removeItem(index) {
+            let list = JSON.parse(localStorage.getItem('compareList')) || [];
+            if(list.length >= index) {
+                list.splice(index - 1, 1); // Xóa đúng vị trí đó
+                localStorage.setItem('compareList', JSON.stringify(list));
+                
+                // Build lại link và load lại trang
+                let url = '/compare?';
+                list.forEach((id, i) => { url += `id${i+1}=${id}&`; });
+                window.location.href = url;
+            }
+        }
+    </script>
+</body>
+</html>

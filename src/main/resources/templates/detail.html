@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title th:text="${laptop.name} + ' - LaptopSpace'">Chi tiết sản phẩm</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#003f87", "on-primary": "#ffffff", "primary-container": "#0056b3",
+                        "secondary": "#a33e00", "on-secondary": "#ffffff", "secondary-container": "#fe6500",
+                        "error": "#ba1a1a", "on-error": "#ffffff", "error-container": "#ffdad6",
+                        "background": "#f8f9fa", "on-background": "#191c1d",
+                        "surface": "#f8f9fa", "on-surface": "#191c1d", "on-surface-variant": "#424752",
+                        "surface-container-lowest": "#ffffff", "surface-container-low": "#f3f4f5",
+                        "surface-container": "#edeeef", "surface-container-high": "#e7e8e9",
+                        "outline": "#727784", "outline-variant": "#c2c6d4", "primary-fixed": "#d7e2ff"
+                    },
+                    spacing: { "stack-xl": "48px", "stack-lg": "24px", "stack-md": "16px", "stack-sm": "8px", "stack-xs": "4px", "margin-desktop": "48px", "margin-mobile": "16px", "gutter": "24px", "container-max": "1240px" },
+                    fontFamily: { "body-md": ["Inter"], "headline-lg": ["Inter"], "label-lg": ["Inter"], "body-sm": ["Inter"], "label-md": ["Inter"], "price-lg": ["Inter"], "headline-md": ["Inter"], "headline-sm": ["Inter"] }
+                }
+            }
+        }
+    </script>
+	<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style> body { background-color: #f8f9fa; } </style>
+</head>
+<body class="font-body-md text-on-surface bg-background flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-lg flex-grow w-full">
+        
+        <nav class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant mb-stack-lg">
+            <a class="hover:text-primary transition-colors" th:href="@{/}">Trang chủ</a>
+            <span class="material-symbols-outlined text-sm">chevron_right</span>
+            <a class="hover:text-primary transition-colors" th:href="@{/(categoryId=${laptop.category.id})}" th:text="${laptop.category.name}">Laptop</a>
+            <span class="material-symbols-outlined text-sm">chevron_right</span>
+            <span class="text-on-surface font-medium line-clamp-1" th:text="${laptop.name}">Tên SP</span>
+        </nav>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-stack-xl mb-stack-xl">
+            <div class="md:col-span-5 flex flex-col gap-stack-sm">
+                <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-stack-lg aspect-square flex items-center justify-center relative overflow-hidden group">
+                    <img id="mainImage" th:src="${laptop.imageUrl}" th:alt="${laptop.name}" class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"/>
+                </div>
+                
+                <div class="grid grid-cols-5 gap-stack-sm">
+                    <button class="gallery-btn bg-surface-container-lowest rounded-lg border-2 border-primary p-2 aspect-square flex items-center justify-center hover:border-primary transition"
+                            onclick="changeImage(this, this.querySelector('img').src)">
+                        <img th:src="${laptop.imageUrl}" class="w-full h-full object-contain"/>
+                    </button>
+                    <button th:each="img : ${laptop.images}" class="gallery-btn bg-surface-container-lowest rounded-lg border border-outline-variant p-2 aspect-square flex items-center justify-center hover:border-primary transition"
+                            onclick="changeImage(this, this.querySelector('img').src)">
+                        <img th:src="${img.imageUrl}" class="w-full h-full object-contain"/>
+                    </button>
+                </div>
+            </div>
+
+            <div class="md:col-span-7 flex flex-col">
+                <h1 class="font-headline-lg md:font-headline-lg text-headline-lg md:text-headline-lg text-on-surface mb-stack-xs" th:text="${laptop.name}">Tên Laptop</h1>
+                
+                <div class="flex items-center gap-4 mb-stack-md">
+                    <div class="flex items-center text-secondary" th:with="intRating=${averageRating != null ? averageRating.intValue() : 0}">
+                        <span th:if="${intRating > 0}" class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" th:each="i : ${#numbers.sequence(1, intRating)}">star</span>
+                        <span th:if="${intRating < 5}" class="material-symbols-outlined text-outline-variant" style="font-variation-settings: 'FILL' 1;" th:each="i : ${#numbers.sequence(intRating + 1, 5)}">star</span>
+                        
+                        <span class="font-body-sm text-body-sm text-on-surface-variant ml-2" th:text="${averageRating != null and averageRating > 0 ? averageRating + '/5 ' : ''} + '(' + ${totalReviews != null ? totalReviews : 0} + ' Đánh giá)'">(0 Đánh giá)</span>
+                    </div>
+                    
+                    <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+                    
+                    <span class="font-label-md text-label-md text-[#198754] flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-[#198754]"></span>Còn hàng
+                    </span>
+                </div>
+
+                <div class="bg-surface-container-low rounded-xl p-stack-md mb-stack-lg border border-outline-variant flex items-end gap-stack-md">
+                    <span th:text="${laptop.discountPrice != null ? #numbers.formatInteger(laptop.discountPrice, 3, 'POINT') : #numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-price-lg text-price-lg text-secondary-container">0 ₫</span>
+                    <span th:if="${laptop.discountPrice != null}" th:text="${#numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-body-sm text-body-sm text-outline line-through mb-1">0 ₫</span>
+                    <span th:if="${laptop.discountPrice != null}" class="bg-error-container text-error font-label-md text-label-md px-2 py-1 rounded mb-1 ml-auto">Sale</span>
+                </div>
+
+                <div th:if="${variants != null and variants.size() > 1}" class="mb-stack-lg">
+                    <h3 class="font-label-lg text-label-lg text-on-surface mb-stack-sm">Tùy chọn cấu hình:</h3>
+                    <div class="flex flex-col gap-stack-sm">
+                        <a th:each="v : ${variants}" th:href="@{/laptop/{id}(id=${v.id})}" 
+                           th:classappend="${v.id == laptop.id ? 'border-primary bg-primary-fixed ring-1 ring-primary' : 'border-outline-variant hover:border-primary bg-surface-container-lowest'}"
+                           class="border rounded-xl p-stack-sm cursor-pointer transition-all flex flex-col">
+                            <span class="font-label-md text-label-md text-on-surface" th:text="${v.cpu} + ' | ' + ${v.ram} + ' | ' + ${v.storage} + ' | ' + ${v.vga}">Cấu hình</span>
+                            <span class="font-label-lg text-label-lg text-error mt-1" th:text="${v.discountPrice != null ? #numbers.formatInteger(v.discountPrice, 3, 'POINT') : #numbers.formatInteger(v.price, 3, 'POINT')} + ' ₫'">Giá</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="border border-outline-variant rounded-xl mb-stack-lg overflow-hidden">
+                    <div class="bg-surface-container-highest px-stack-md py-2 font-label-lg text-label-lg text-on-surface flex items-center gap-2">
+                        <span class="material-symbols-outlined text-secondary-container" style="font-variation-settings: 'FILL' 1;">featured_seasonal_and_gifts</span>
+                        Khuyến mãi đặc biệt
+                    </div>
+                    <ul class="p-stack-md font-body-sm text-body-sm text-on-surface space-y-2">
+                        <li class="flex items-start gap-2"><span class="material-symbols-outlined text-sm text-[#198754] mt-0.5">check_circle</span> Tặng balo/túi chống sốc cao cấp</li>
+                        <li class="flex items-start gap-2"><span class="material-symbols-outlined text-sm text-[#198754] mt-0.5">check_circle</span> Tặng chuột không dây chính hãng</li>
+                    </ul>
+                </div>
+
+                <div class="flex flex-col gap-stack-sm mb-stack-lg mt-auto">
+                    <div class="flex flex-col gap-4 mb-6">
+                        <a th:href="@{/cart/buynow/{id}(id=${laptop.id})}" class="w-full bg-[#fe6500] hover:bg-[#e65a00] text-white transition-colors rounded-xl py-4 flex flex-col items-center justify-center shadow-sm text-center">
+                            <span class="font-bold text-lg uppercase">Mua ngay</span>
+                            <span class="text-sm opacity-90 font-normal">(Giao tận nơi hoặc nhận tại cửa hàng)</span>
+                        </a>
+                        
+                        <a th:href="@{/cart/add/{id}(id=${laptop.id})}" class="w-full border-2 border-[#003f87] text-[#003f87] hover:bg-[#d7e2ff] transition-colors rounded-xl py-3 font-bold text-lg flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined">add_shopping_cart</span>
+                            Thêm vào giỏ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div x-data="{ tab: 'description' }" class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant mb-stack-xl overflow-hidden">
+            
+            <div class="flex border-b border-outline-variant bg-surface-container-low">
+                <button @click="tab = 'description'" 
+                        :class="tab === 'description' ? 'bg-surface-container-lowest border-b-2 border-primary text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'"
+                        class="flex-1 md:flex-none px-6 py-4 text-sm md:text-base transition">
+                    Đặc điểm & Mô tả
+                </button>
+                <button @click="tab = 'specs'" 
+                        :class="tab === 'specs' ? 'bg-surface-container-lowest border-b-2 border-primary text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'"
+                        class="flex-1 md:flex-none px-6 py-4 text-sm md:text-base transition">
+                    Thông số kỹ thuật
+                </button>
+            </div>
+
+            <div x-show="tab === 'description'" x-cloak class="p-stack-md md:p-stack-lg">
+                <div class="prose max-w-none font-body-md text-body-md text-on-surface-variant space-y-4 whitespace-pre-wrap leading-loose">
+                    <strong th:utext="${laptop.keyFeatures}">Đặc điểm</strong>
+                    <br/><br/>
+                    <span th:utext="${laptop.description}">Mô tả chi tiết sản phẩm.</span>
+                </div>
+            </div>
+
+            <div x-show="tab === 'specs'" x-cloak class="p-0">
+                <div class="border-t border-outline-variant/50 md:border-none md:p-stack-md">
+                    <div class="overflow-hidden md:rounded-xl md:border md:border-outline-variant/30">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <tbody class="divide-y divide-outline-variant/30">
+                                
+                                <tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">CPU</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.cpu) ? laptop.cpu : 'Đang cập nhật'}"></td>
+                                </tr>
+                                
+                                <tr class="bg-surface-container-low/50 hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">RAM</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.ram) ? laptop.ram : 'Đang cập nhật'}"></td>
+                                </tr>
+                                
+                                <tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Ổ cứng</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.storage) ? laptop.storage : 'Đang cập nhật'}"></td>
+                                </tr>
+                                
+                                <tr class="bg-surface-container-low/50 hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Card VGA</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.vga) ? laptop.vga : 'Đang cập nhật'}"></td>
+                                </tr>
+                                
+                                <tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Màn hình</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium leading-relaxed" th:text="${not #strings.isEmpty(laptop.screen) ? laptop.screen : 'Đang cập nhật'}"></td>
+                                </tr>
+
+                                <tr class="bg-surface-container-low/50 hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Hệ điều hành</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.operatingSystem) ? laptop.operatingSystem : 'Đang cập nhật'}"></td>
+                                </tr>
+
+                                <tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Webcam</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.webcam) ? laptop.webcam : 'Đang cập nhật'}"></td>
+                                </tr>
+
+                                <tr class="bg-surface-container-low/50 hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Pin</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.battery) ? laptop.battery : 'Đang cập nhật'}"></td>
+                                </tr>
+
+                                <tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Trọng lượng</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium" th:text="${not #strings.isEmpty(laptop.weight) ? laptop.weight : 'Đang cập nhật'}"></td>
+                                </tr>
+
+                                <tr class="bg-surface-container-low/50 hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3.5 px-4 md:px-6 font-semibold text-on-surface-variant w-[30%] md:w-1/4 align-top border-r border-outline-variant/30">Cổng kết nối</td>
+                                    <td class="py-3.5 px-4 md:px-6 text-on-surface font-medium whitespace-pre-line leading-relaxed" 
+                                        th:utext="${not #strings.isEmpty(laptop.ports) ? #strings.replace(laptop.ports, ',', '<br/>') : 'Đang cập nhật'}"></td>
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            </div>
+        
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+            <h2 class="text-xl font-black text-gray-800 mb-6 flex items-center gap-2">
+                <span class="material-symbols-outlined text-yellow-500">star</span> Đánh giá sản phẩm
+            </h2>
+
+            <div sec:authorize="isAuthenticated()" th:unless="${canReview}" class="mb-8 p-4 bg-gray-50 text-gray-600 rounded-lg border border-gray-200 flex items-center gap-2 text-sm font-medium">
+                <span class="material-symbols-outlined text-gray-400">lock</span>
+                Bạn chỉ có thể đánh giá sau khi đã mua và nhận thành công sản phẩm này.
+            </div>
+
+            <div sec:authorize="isAnonymous()" class="mb-8 p-4 bg-blue-50 text-blue-800 rounded-lg border border-blue-200 flex items-center gap-2 text-sm font-medium">
+                <span class="material-symbols-outlined">info</span>
+                Vui lòng <a th:href="@{/login}" class="underline font-bold hover:text-blue-600">Đăng nhập</a> để tham gia đánh giá sản phẩm.
+            </div>
+
+            <div class="space-y-6">
+                <p th:if="${#lists.isEmpty(reviews)}" class="text-gray-500 italic text-sm">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét!</p>
+                
+                <div th:each="review : ${reviews}" class="flex gap-4">
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-gray-400">person</span>
+                    </div>
+                    <div class="flex-1 bg-gray-50 rounded-xl p-4 border border-gray-100">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-sm" th:text="${review.user.fullName}">Tên Khách</h4>
+                                <div class="flex text-yellow-400 text-[14px] mt-0.5">
+                                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1" th:each="i : ${#numbers.sequence(1, review.rating)}">star</span>
+                                    <span class="material-symbols-outlined text-gray-300" style="font-variation-settings: 'FILL' 1" th:if="${review.rating < 5}" th:each="i : ${#numbers.sequence(review.rating + 1, 5)}">star</span>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-400 font-medium" th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm')}">Ngày đăng</span>
+                        </div>
+                        <p class="text-gray-600 text-sm" th:text="${review.comment}">Nội dung review...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function changeImage(buttonObj, newSrc) {
+            document.getElementById('mainImage').src = newSrc;
+            var buttons = document.querySelectorAll('.gallery-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-2', 'border-primary');
+                btn.classList.add('border', 'border-outline-variant');
+            });
+            buttonObj.classList.remove('border', 'border-outline-variant');
+            buttonObj.classList.add('border-2', 'border-primary');
+        }
+    </script>
+</body>
+</html>

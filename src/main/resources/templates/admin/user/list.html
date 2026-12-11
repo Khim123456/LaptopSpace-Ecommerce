@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Khách hàng - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden text-gray-800">
+
+    <div th:replace="~{admin/fragments/sidebar :: sidebar('users')}"></div>
+
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8 shrink-0 shadow-sm relative z-10">
+            <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#003f87]">group</span> Quản lý Khách hàng
+            </h1>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8">
+            
+            <div th:if="${param.deleted}" class="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl flex items-center gap-3 shadow-sm">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span> 
+                <span class="font-medium">Đã xóa tài khoản khách hàng thành công!</span>
+            </div>
+            
+            <div th:if="${param.error}" class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-center gap-3 shadow-sm">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">error</span> 
+                <span class="font-medium">Không thể xóa! Khách hàng này đang có đơn hàng trong hệ thống. Hãy Khóa tài khoản thay vì Xóa.</span>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                    <h2 class="font-bold text-gray-700">Danh sách Tài khoản</h2>
+                    <span class="text-sm text-gray-500 font-medium">Tổng số: <strong class="text-[#003f87]" th:text="${#lists.size(users)}">0</strong> users</span>
+                </div>
+                
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-white text-gray-500 text-xs uppercase tracking-wide border-b border-gray-200">
+                            <th class="p-4 font-semibold w-16">ID</th>
+                            <th class="p-4 font-semibold">Khách hàng</th>
+                            <th class="p-4 font-semibold">Quyền hạn</th>
+                            <th class="p-4 font-semibold text-center">Trạng thái</th>
+                            <th class="p-4 font-semibold text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        <tr th:each="u : ${users}" class="border-b border-gray-100 hover:bg-blue-50/50 transition">
+                            <td class="p-4 text-gray-500 font-bold" th:text="${u.id}">1</td>
+                            
+                            <td class="p-4">
+                                <div class="font-bold text-[#003f87] text-base" th:text="${u.fullName}">Tên user</div>
+                                <div class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">mail</span> <span th:text="${u.email}">email@domain.com</span>
+                                </div>
+                            </td>
+                            
+                            <td class="p-4 text-gray-600 font-medium">
+                                <span class="inline-block px-2.5 py-1 rounded text-xs font-bold border"
+                                      th:classappend="${u.role == 'ROLE_ADMIN' ? 'bg-purple-50 text-purple-700 border-purple-200' : 'bg-blue-50 text-blue-700 border-blue-200'}"
+                                      th:text="${u.role}">ROLE_USER</span>
+                            </td>
+                            
+                            <td class="p-4 text-center">
+                                <span th:if="${u.enabled}" class="inline-flex items-center gap-1 bg-green-50 text-green-700 px-3 py-1 rounded-full text-xs font-bold border border-green-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Hoạt động
+                                </span>
+                                <span th:unless="${u.enabled}" class="inline-flex items-center gap-1 bg-red-50 text-red-700 px-3 py-1 rounded-full text-xs font-bold border border-red-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Bị khóa
+                                </span>
+                            </td>
+                            
+                            <td class="p-4 text-right space-x-2">
+                                <a th:href="@{/admin/users/{id}(id=${u.id})}" class="text-gray-500 hover:text-[#003f87] bg-gray-50 hover:bg-blue-50 px-3 py-1.5 rounded-md font-medium transition inline-flex items-center gap-1 border border-gray-200">
+                                    <span class="material-symbols-outlined text-[16px]">visibility</span> Xem
+                                </a>
+                                
+                                <a th:if="${u.email != 'admin@laptopspace.com'}" 
+                                   th:href="@{/admin/users/toggle-lock/{id}(id=${u.id})}" 
+                                   th:class="${u.enabled ? 'text-orange-600 bg-orange-50 hover:bg-orange-100 border-orange-200' : 'text-green-600 bg-green-50 hover:bg-green-100 border-green-200'}"
+                                   class="px-3 py-1.5 rounded-md font-medium transition inline-flex items-center gap-1 border"
+                                   th:onclick="return confirm('Bạn có chắc chắn muốn thay đổi trạng thái tài khoản này?');">
+                                    <span class="material-symbols-outlined text-[16px]" th:text="${u.enabled ? 'lock' : 'lock_open'}">lock</span>
+                                    <span th:text="${u.enabled ? 'Khóa' : 'Mở khóa'}">Khóa</span>
+                                </a>
+
+                                <a th:if="${u.email != 'admin@laptopspace.com'}" 
+                                   th:href="@{/admin/users/delete/{id}(id=${u.id})}" 
+                                   class="text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-md font-medium transition inline-flex items-center gap-1"
+                                   th:onclick="return confirm('CẢNH BÁO: Xóa tài khoản này là vĩnh viễn và không thể khôi phục. Bạn vẫn muốn tiếp tục?');">
+                                    <span class="material-symbols-outlined text-[16px]">delete</span> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

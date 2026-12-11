@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>LaptopSpace - Đỉnh Cao Công Nghệ</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#003f87", "on-primary": "#ffffff", "primary-container": "#0056b3",
+                        "secondary": "#a33e00", "on-secondary": "#ffffff", "secondary-container": "#fe6500",
+                        "error": "#ba1a1a", "on-error": "#ffffff", "error-container": "#ffdad6",
+                        "background": "#f8f9fa", "on-background": "#191c1d",
+                        "surface": "#f8f9fa", "on-surface": "#191c1d", "on-surface-variant": "#424752",
+                        "outline": "#727784", "outline-variant": "#c2c6d4"
+                    }
+                }
+            }
+        }
+    </script>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-surface text-on-surface flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="flex-grow w-full">
+        <section class="w-full bg-surface-container-low mb-8 relative overflow-hidden">
+            <div class="max-w-[1340px] mx-auto px-4 md:px-12 py-6 group">
+                <div class="relative rounded-xl overflow-hidden shadow-sm aspect-[16/6] md:aspect-[3/1] bg-gray-200">
+                    <div class="flex w-full h-full transition-transform duration-500 ease-in-out" id="banner-slider">
+                        <div class="w-full h-full flex-shrink-0 relative">
+                            <img alt="Workspace setup" class="absolute inset-0 w-full h-full object-cover" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=1360&q=80&fit=crop"/>
+                        </div>
+                        <div class="w-full h-full flex-shrink-0 relative">
+                            <img alt="Premium laptop design" class="absolute inset-0 w-full h-full object-cover" src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=1360&q=80&fit=crop"/>
+                        </div>
+                        <div class="w-full h-full flex-shrink-0 relative">
+                            <img alt="Gaming laptop power" class="absolute inset-0 w-full h-full object-cover" src="https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=1360&q=80&fit=crop"/>
+                        </div>
+                        <div class="w-full h-full flex-shrink-0 relative">
+                            <img alt="Neon gaming setup" class="absolute inset-0 w-full h-full object-cover" src="https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?q=80&w=1240&auto=format&fit=crop"/>
+                        </div>
+                        <div class="w-full h-full flex-shrink-0 relative">
+                            <img alt="Minimalist desk" class="absolute inset-0 w-full h-full object-cover" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=1360&q=80&fit=crop"/>
+                        </div>
+                    </div>
+
+                    <button aria-label="Previous slide" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white text-gray-800 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-md z-10" id="slider-prev">
+                        <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <button aria-label="Next slide" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white text-gray-800 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-md z-10" id="slider-next">
+                        <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+
+                    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10" id="slider-dots">
+                        <button class="w-2.5 h-2.5 rounded-full bg-primary transition-colors dot-btn" data-index="0"></button>
+                        <button class="w-2.5 h-2.5 rounded-full bg-white/50 hover:bg-white/80 transition-colors dot-btn" data-index="1"></button>
+                        <button class="w-2.5 h-2.5 rounded-full bg-white/50 hover:bg-white/80 transition-colors dot-btn" data-index="2"></button>
+                        <button class="w-2.5 h-2.5 rounded-full bg-white/50 hover:bg-white/80 transition-colors dot-btn" data-index="3"></button>
+                        <button class="w-2.5 h-2.5 rounded-full bg-white/50 hover:bg-white/80 transition-colors dot-btn" data-index="4"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-[1340px] mx-auto px-4 md:px-12 mb-12 w-full">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a th:href="@{/shop(categoryId=1)}" class="flex flex-col items-center justify-center p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md hover:border-[#003f87] transition-all group">
+                    <div class="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+                    </div>
+                    <span class="font-bold text-sm md:text-base text-gray-800 group-hover:text-[#003f87] transition-colors">Laptop Gaming</span>
+                </a>
+                
+                <a th:href="@{/shop(categoryId=2)}" class="flex flex-col items-center justify-center p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md hover:border-[#003f87] transition-all group">
+                    <div class="w-12 h-12 rounded-full bg-gray-700 text-white flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <span class="material-symbols-outlined text-[24px]">laptop_mac</span>
+                    </div>
+                    <span class="font-bold text-sm md:text-base text-gray-800 group-hover:text-[#003f87] transition-colors">MacBook</span>
+                </a>
+                
+                <a th:href="@{/shop(categoryId=5)}" class="flex flex-col items-center justify-center p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md hover:border-[#003f87] transition-all group">
+                    <div class="w-12 h-12 rounded-full bg-orange-500 text-white flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <span class="material-symbols-outlined text-[24px]">work</span>
+                    </div>
+                    <span class="font-bold text-sm md:text-base text-gray-800 group-hover:text-[#003f87] transition-colors">Laptop Văn Phòng</span>
+                </a>
+                
+                <a th:href="@{/shop(categoryId=6)}" class="flex flex-col items-center justify-center p-4 bg-white border border-gray-200 rounded-xl hover:shadow-md hover:border-[#003f87] transition-all group">
+                    <div class="w-12 h-12 rounded-full bg-red-500 text-white flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                        <span class="material-symbols-outlined text-[24px]">brush</span>
+                    </div>
+                    <span class="font-bold text-sm md:text-base text-gray-800 group-hover:text-[#003f87] transition-colors">Laptop Đồ Họa</span>
+                </a>
+            </div>
+        </section>
+
+        <section th:if="${newLaptops != null and !newLaptops.isEmpty()}" class="max-w-[1340px] mx-auto px-4 md:px-12 mb-12">
+            <div class="flex justify-between items-end mb-5 border-b border-gray-200 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-yellow-500 text-3xl">new_releases</span>
+                    <h2 class="text-2xl font-black text-[#003f87] uppercase">Sản phẩm mới về</h2>
+                </div>
+                <a th:href="@{/shop(sort='newest')}" class="text-sm font-bold text-blue-500 hover:text-[#fe6500] transition-colors">Xem tất cả ></a>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div th:each="laptop : ${newLaptops}" class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/50 transition-all group flex flex-col relative">
+                    
+                    <div th:if="${laptop.discountPrice != null}" class="absolute top-2 left-2 bg-error text-white font-bold text-[10px] px-2 py-1 rounded z-10">GIẢM GIÁ</div>
+                    
+                    <div class="relative w-full h-40 md:h-48 bg-white flex items-center justify-center p-4 border-b border-gray-50 shrink-0">
+                        <img th:src="${laptop.imageUrl}" th:alt="${laptop.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"/>
+                    </div>
+                    <div class="p-4 flex flex-col flex-1">
+                        <a th:href="@{/laptop/{id}(id=${laptop.id})}" class="before:absolute before:inset-0 before:z-0 flex-1 block">
+                            <h3 th:text="${laptop.name}" class="font-bold text-sm text-[#191c1d] line-clamp-2 min-h-[40px] mb-2 group-hover:text-primary transition-colors">Tên sản phẩm</h3>
+                        </a>
+                        
+                        <div class="flex flex-col gap-0.5 mb-3 relative z-10 pointer-events-none">
+                            <span th:text="${laptop.discountPrice != null ? #numbers.formatInteger(laptop.discountPrice, 3, 'POINT') : #numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-black text-[17px] text-[#ba1a1a]">0 ₫</span>
+                            <span th:if="${laptop.discountPrice != null}" th:text="${#numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-medium text-xs text-gray-400 line-through">0 ₫</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2 mt-auto opacity-100 md:opacity-0 md:group-hover:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 transition-all duration-200 relative z-10">
+                            <button type="button" th:onclick="'addToCartAsync(' + ${laptop.id} + ')'" class="w-full py-2 border-2 border-[#003f87] text-[#003f87] font-bold text-xs rounded hover:bg-[#d7e2ff] transition-colors flex items-center justify-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Giỏ
+                            </button>
+                            <a th:href="@{/cart/buynow/{id}(id=${laptop.id})}" class="w-full py-2 bg-[#fe6500] text-white font-bold text-xs rounded hover:bg-[#a33e00] transition-colors flex items-center justify-center">
+                                Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:if="${saleLaptops != null and !saleLaptops.isEmpty()}" class="max-w-[1340px] mx-auto px-4 md:px-12 mb-12">
+            <div class="flex justify-between items-end mb-5 border-b border-gray-200 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#fe6500] text-3xl">bolt</span>
+                    <h2 class="text-2xl font-black text-[#003f87] uppercase">Flash Sale</h2>
+                </div>
+                <a th:href="@{/shop(sort='price_asc')}" class="text-sm font-bold text-blue-500 hover:text-[#fe6500] transition-colors">Xem tất cả ></a>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div th:each="laptop : ${saleLaptops}" class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/50 transition-all group flex flex-col relative">
+                    <div class="absolute top-2 left-2 bg-error text-white font-bold text-[10px] px-2 py-1 rounded z-10">GIẢM GIÁ</div>
+                    <div class="relative w-full h-40 md:h-48 bg-white flex items-center justify-center p-4 border-b border-gray-50 shrink-0">
+                        <img th:src="${laptop.imageUrl}" th:alt="${laptop.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"/>
+                    </div>
+                    <div class="p-4 flex flex-col flex-1">
+                        <a th:href="@{/laptop/{id}(id=${laptop.id})}" class="before:absolute before:inset-0 before:z-0 flex-1 block">
+                            <h3 th:text="${laptop.name}" class="font-bold text-sm text-[#191c1d] line-clamp-2 min-h-[40px] mb-2 group-hover:text-primary transition-colors">Tên sản phẩm</h3>
+                        </a>
+                        <div class="flex flex-col gap-0.5 mb-3 relative z-10 pointer-events-none">
+                            <span th:text="${#numbers.formatInteger(laptop.discountPrice, 3, 'POINT')} + ' ₫'" class="font-black text-[17px] text-[#ba1a1a]">0 ₫</span>
+                            <span th:text="${#numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-medium text-xs text-gray-400 line-through">0 ₫</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-auto opacity-100 md:opacity-0 md:group-hover:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 transition-all duration-200 relative z-10">
+                            <button type="button" th:onclick="'addToCartAsync(' + ${laptop.id} + ')'" class="w-full py-2 border-2 border-[#003f87] text-[#003f87] font-bold text-xs rounded hover:bg-[#d7e2ff] transition-colors flex items-center justify-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Giỏ
+                            </button>
+                            <a th:href="@{/cart/buynow/{id}(id=${laptop.id})}" class="w-full py-2 bg-[#fe6500] text-white font-bold text-xs rounded hover:bg-[#a33e00] transition-colors flex items-center justify-center">
+                                Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:if="${gamingLaptops != null and !gamingLaptops.isEmpty()}" class="max-w-[1340px] mx-auto px-4 md:px-12 mb-12">
+            <div class="flex justify-between items-end mb-5 border-b border-gray-200 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-600 text-3xl">sports_esports</span>
+                    <h2 class="text-2xl font-black text-[#003f87] uppercase">Góc Gaming</h2>
+                </div>
+                <a th:href="@{/shop(categoryId=1)}" class="text-sm font-bold text-blue-500 hover:text-[#fe6500] transition-colors">Xem tất cả ></a>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div th:each="laptop : ${gamingLaptops}" class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/50 transition-all group flex flex-col relative">
+                    <div th:if="${laptop.discountPrice != null}" class="absolute top-2 left-2 bg-error text-white font-bold text-[10px] px-2 py-1 rounded z-10">GIẢM GIÁ</div>
+                    <div class="relative w-full h-40 md:h-48 bg-white flex items-center justify-center p-4 border-b border-gray-50 shrink-0">
+                        <img th:src="${laptop.imageUrl}" th:alt="${laptop.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"/>
+                    </div>
+                    <div class="p-4 flex flex-col flex-1">
+                        <a th:href="@{/laptop/{id}(id=${laptop.id})}" class="before:absolute before:inset-0 before:z-0 flex-1 block">
+                            <h3 th:text="${laptop.name}" class="font-bold text-sm text-[#191c1d] line-clamp-2 min-h-[40px] mb-2 group-hover:text-primary transition-colors">Tên sản phẩm</h3>
+                        </a>
+                        <div class="flex flex-col gap-0.5 mb-3 relative z-10 pointer-events-none">
+                            <span th:text="${laptop.discountPrice != null ? #numbers.formatInteger(laptop.discountPrice, 3, 'POINT') : #numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-black text-[17px] text-[#ba1a1a]">0 ₫</span>
+                            <span th:if="${laptop.discountPrice != null}" th:text="${#numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-medium text-xs text-gray-400 line-through">0 ₫</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-auto opacity-100 md:opacity-0 md:group-hover:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 transition-all duration-200 relative z-10">
+                            <button type="button" th:onclick="'addToCartAsync(' + ${laptop.id} + ')'" class="w-full py-2 border-2 border-[#003f87] text-[#003f87] font-bold text-xs rounded hover:bg-[#d7e2ff] transition-colors flex items-center justify-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Giỏ
+                            </button>
+                            <a th:href="@{/cart/buynow/{id}(id=${laptop.id})}" class="w-full py-2 bg-[#fe6500] text-white font-bold text-xs rounded hover:bg-[#a33e00] transition-colors flex items-center justify-center">
+                                Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:if="${officeLaptops != null and !officeLaptops.isEmpty()}" class="max-w-[1340px] mx-auto px-4 md:px-12 mb-12">
+            <div class="flex justify-between items-end mb-5 border-b border-gray-200 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-orange-500 text-3xl">work</span>
+                    <h2 class="text-2xl font-black text-[#003f87] uppercase">Văn Phòng - Sinh Viên</h2>
+                </div>
+                <a th:href="@{/shop(categoryId=5)}" class="text-sm font-bold text-blue-500 hover:text-[#fe6500] transition-colors">Xem tất cả ></a>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div th:each="laptop : ${officeLaptops}" class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/50 transition-all group flex flex-col relative">
+                    <div th:if="${laptop.discountPrice != null}" class="absolute top-2 left-2 bg-error text-white font-bold text-[10px] px-2 py-1 rounded z-10">GIẢM GIÁ</div>
+                    <div class="relative w-full h-40 md:h-48 bg-white flex items-center justify-center p-4 border-b border-gray-50 shrink-0">
+                        <img th:src="${laptop.imageUrl}" th:alt="${laptop.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"/>
+                    </div>
+                    <div class="p-4 flex flex-col flex-1">
+                        <a th:href="@{/laptop/{id}(id=${laptop.id})}" class="before:absolute before:inset-0 before:z-0 flex-1 block">
+                            <h3 th:text="${laptop.name}" class="font-bold text-sm text-[#191c1d] line-clamp-2 min-h-[40px] mb-2 group-hover:text-primary transition-colors">Tên sản phẩm</h3>
+                        </a>
+                        <div class="flex flex-col gap-0.5 mb-3 relative z-10 pointer-events-none">
+                            <span th:text="${laptop.discountPrice != null ? #numbers.formatInteger(laptop.discountPrice, 3, 'POINT') : #numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-black text-[17px] text-[#ba1a1a]">0 ₫</span>
+                            <span th:if="${laptop.discountPrice != null}" th:text="${#numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-medium text-xs text-gray-400 line-through">0 ₫</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-auto opacity-100 md:opacity-0 md:group-hover:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 transition-all duration-200 relative z-10">
+                            <button type="button" th:onclick="'addToCartAsync(' + ${laptop.id} + ')'" class="w-full py-2 border-2 border-[#003f87] text-[#003f87] font-bold text-xs rounded hover:bg-[#d7e2ff] transition-colors flex items-center justify-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Giỏ
+                            </button>
+                            <a th:href="@{/cart/buynow/{id}(id=${laptop.id})}" class="w-full py-2 bg-[#fe6500] text-white font-bold text-xs rounded hover:bg-[#a33e00] transition-colors flex items-center justify-center">
+                                Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:if="${graphicLaptops != null and !graphicLaptops.isEmpty()}" class="max-w-[1340px] mx-auto px-4 md:px-12 mb-16">
+            <div class="flex justify-between items-end mb-5 border-b border-gray-200 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500 text-3xl">brush</span>
+                    <h2 class="text-2xl font-black text-[#003f87] uppercase">Đồ Họa - Kỹ Thuật</h2>
+                </div>
+                <a th:href="@{/shop(categoryId=6)}" class="text-sm font-bold text-blue-500 hover:text-[#fe6500] transition-colors">Xem tất cả ></a>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div th:each="laptop : ${graphicLaptops}" class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg hover:border-primary/50 transition-all group flex flex-col relative">
+                    <div th:if="${laptop.discountPrice != null}" class="absolute top-2 left-2 bg-error text-white font-bold text-[10px] px-2 py-1 rounded z-10">GIẢM GIÁ</div>
+                    <div class="relative w-full h-40 md:h-48 bg-white flex items-center justify-center p-4 border-b border-gray-50 shrink-0">
+                        <img th:src="${laptop.imageUrl}" th:alt="${laptop.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"/>
+                    </div>
+                    <div class="p-4 flex flex-col flex-1">
+                        <a th:href="@{/laptop/{id}(id=${laptop.id})}" class="before:absolute before:inset-0 before:z-0 flex-1 block">
+                            <h3 th:text="${laptop.name}" class="font-bold text-sm text-[#191c1d] line-clamp-2 min-h-[40px] mb-2 group-hover:text-primary transition-colors">Tên sản phẩm</h3>
+                        </a>
+                        <div class="flex flex-col gap-0.5 mb-3 relative z-10 pointer-events-none">
+                            <span th:text="${laptop.discountPrice != null ? #numbers.formatInteger(laptop.discountPrice, 3, 'POINT') : #numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-black text-[17px] text-[#ba1a1a]">0 ₫</span>
+                            <span th:if="${laptop.discountPrice != null}" th:text="${#numbers.formatInteger(laptop.price, 3, 'POINT')} + ' ₫'" class="font-medium text-xs text-gray-400 line-through">0 ₫</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-auto opacity-100 md:opacity-0 md:group-hover:opacity-100 md:translate-y-2 md:group-hover:translate-y-0 transition-all duration-200 relative z-10">
+                            <button type="button" th:onclick="'addToCartAsync(' + ${laptop.id} + ')'" class="w-full py-2 border-2 border-[#003f87] text-[#003f87] font-bold text-xs rounded hover:bg-[#d7e2ff] transition-colors flex items-center justify-center gap-1">
+                                <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Giỏ
+                            </button>
+                            <a th:href="@{/cart/buynow/{id}(id=${laptop.id})}" class="w-full py-2 bg-[#fe6500] text-white font-bold text-xs rounded hover:bg-[#a33e00] transition-colors flex items-center justify-center">
+                                Mua ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const slider = document.getElementById('banner-slider');
+            const prevBtn = document.getElementById('slider-prev');
+            const nextBtn = document.getElementById('slider-next');
+            const dots = document.querySelectorAll('.dot-btn');
+
+            if (slider) {
+                const totalSlides = slider.children.length;
+                let currentSlide = 0;
+                let slideInterval;
+
+                const updateDots = (index) => {
+                    dots.forEach((dot, i) => {
+                        if (i === index) {
+                            dot.classList.remove('bg-white/50', 'hover:bg-white/80');
+                            dot.classList.add('bg-primary'); 
+                        } else {
+                            dot.classList.remove('bg-primary');
+                            dot.classList.add('bg-white/50', 'hover:bg-white/80'); 
+                        }
+                    });
+                };
+
+                const goToSlide = (index) => {
+                    currentSlide = (index + totalSlides) % totalSlides; 
+                    slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+                    updateDots(currentSlide);
+                };
+
+                const startSlide = () => {
+                    slideInterval = setInterval(() => goToSlide(currentSlide + 1), 4000); 
+                };
+
+                const resetInterval = () => {
+                    clearInterval(slideInterval);
+                    startSlide();
+                };
+
+                if (nextBtn) nextBtn.addEventListener('click', () => { goToSlide(currentSlide + 1); resetInterval(); });
+                if (prevBtn) prevBtn.addEventListener('click', () => { goToSlide(currentSlide - 1); resetInterval(); });
+
+                dots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => { goToSlide(index); resetInterval(); });
+                });
+
+                startSlide();
+            }
+        });
+    </script>
+</body>
+</html>

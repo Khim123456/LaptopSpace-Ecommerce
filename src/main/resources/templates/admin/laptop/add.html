@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm Laptop mới - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden text-gray-800">
+
+   <div th:replace="~{admin/fragments/sidebar :: sidebar('laptops')}"></div>
+
+    <main class="flex-1 overflow-y-auto">
+        
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center px-8 sticky top-0 z-10 shadow-sm">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/admin/laptops}" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 transition">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                </a>
+                <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    Thêm Sản Phẩm Mới
+                </h1>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-6xl mx-auto">
+            <form th:action="@{/admin/laptops/save}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    
+                    <div class="xl:col-span-2 space-y-6">
+                        
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">info</span> Thông tin cơ bản
+                            </h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="md:col-span-2 flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Tên Laptop <span class="text-red-500">*</span></label>
+                                    <input name="name" required class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition" type="text" placeholder="VD: ASUS ROG Strix G16 (2024)..."/>
+                                </div>
+                                
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Danh mục (Loại máy) <span class="text-red-500">*</span></label>
+                                    <select name="category.id" required class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition">
+                                        <option value="" disabled selected>-- Chọn phân loại --</option>
+                                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Gaming</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Thương hiệu (Hãng)</label>
+                                    <select name="brand.id" class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition">
+                                        <option value="">-- Không chọn / Chưa xác định --</option>
+                                        <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}">ASUS</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Giá gốc (VNĐ) <span class="text-red-500">*</span></label>
+                                    <input name="price" type="number" required class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition font-semibold text-[#003f87]" placeholder="VD: 25000000"/>
+                                </div>
+                                
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Giá khuyến mãi (VNĐ)</label>
+                                    <input name="discountPrice" type="number" class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition font-semibold text-red-600" placeholder="Để trống nếu không Sale"/>
+                                </div>
+                                
+                                <div class="md:col-span-2 flex flex-col gap-1.5 p-4 bg-orange-50 border border-orange-200 rounded-xl">
+                                    <label class="font-bold text-sm text-orange-700 flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[18px]">link</span> Mã nhóm máy (Tùy chọn)
+                                    </label>
+                                    <input name="modelGroup" class="border-orange-200 bg-white rounded-lg focus:ring-2 focus:ring-orange-500 text-sm px-4 py-2.5 transition" type="text" placeholder="VD: DELL_PRECISION_7550"/>
+                                    <p class="text-xs text-orange-600/80 mt-1 font-medium">Các máy nhập cùng Mã Nhóm sẽ tự động liên kết thành tùy chọn cấu hình ở trang Chi tiết.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">memory</span> Thông số kỹ thuật
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Vi xử lý (CPU)</label>
+                                    <input name="cpu" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: Intel Core i7-13650HX..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Bộ nhớ (RAM)</label>
+                                    <input name="ram" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: 16GB DDR5 4800MHz..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Ổ cứng (Storage)</label>
+                                    <input name="storage" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: 512GB SSD M.2 PCIe..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Card đồ họa (VGA)</label>
+                                    <input name="vga" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: NVIDIA GeForce RTX 4050..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Màn hình (Screen)</label>
+                                    <input name="screen" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: 16.0'' WUXGA (1920x1200) 165Hz..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Hệ điều hành</label>
+                                    <input name="operatingSystem" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: Windows 11 Home..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Dung lượng Pin</label>
+                                    <input name="battery" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: 4-cell, 90 Wh..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Trọng lượng</label>
+                                    <input name="weight" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: 2.5 kg..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5 md:col-span-2">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Webcam</label>
+                                    <input name="webcam" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD: 720p HD Camera..."/>
+                                </div>
+                                <div class="flex flex-col gap-1.5 md:col-span-2">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Cổng kết nối</label>
+                                    <textarea name="ports" rows="5" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]" placeholder="VD:&#10;1x Thunderbolt 4&#10;1x USB 3.2 Gen 2 Type-C&#10;2x USB 3.2 Gen 1 Type-A&#10;1x HDMI 2.1&#10;1x RJ45 LAN..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">edit_note</span> Nội dung bài viết
+                            </h2>
+                            <div class="space-y-5">
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Tính năng nổi bật (Dạng danh sách ngắn gọn)</label>
+                                    <textarea name="keyFeatures" rows="3" class="border-gray-300 bg-gray-50 rounded-lg text-sm px-4 py-3 focus:bg-white focus:ring-2 focus:ring-[#003f87] transition" placeholder="- Thiết kế tản nhiệt độc quyền&#10;- Màn hình chuẩn màu đồ họa..."></textarea>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Mô tả chi tiết</label>
+                                    <textarea name="description" rows="5" class="border-gray-300 bg-gray-50 rounded-lg text-sm px-4 py-3 focus:bg-white focus:ring-2 focus:ring-[#003f87] transition" placeholder="Nhập bài viết mô tả chi tiết sản phẩm..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="xl:col-span-1 space-y-6">
+                        
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">inventory_2</span> Kho hàng
+                            </h2>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="font-bold text-sm text-gray-700">Số lượng tồn kho <span class="text-red-500">*</span></label>
+                                <input name="stockQuantity" type="number" required class="border-gray-300 rounded-lg px-4 py-2.5 text-lg font-bold text-gray-800 focus:ring-[#003f87]" value="10"/>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8 sticky top-24">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">imagesmode</span> Hình ảnh sản phẩm
+                            </h2>
+                            
+                            <div class="space-y-6">
+                                <div class="flex flex-col gap-2">
+                                    <label class="font-bold text-sm text-gray-700">Ảnh đại diện (Thumbnail) <span class="text-red-500">*</span></label>
+                                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-2 text-center hover:bg-gray-50 hover:border-[#003f87] transition cursor-pointer group relative overflow-hidden flex items-center justify-center min-h-[160px]">
+                                        
+                                        <input id="mainImageInput" name="mainImage" type="file" required accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"/>
+                                        
+                                        <div id="mainImagePlaceholder" class="flex flex-col items-center justify-center pointer-events-none p-4">
+                                            <span class="material-symbols-outlined text-4xl text-gray-400 group-hover:text-[#003f87] mb-2">add_photo_alternate</span>
+                                            <p class="text-sm font-semibold text-gray-600 group-hover:text-[#003f87]">Bấm để chọn ảnh chính</p>
+                                            <p class="text-xs text-gray-400 mt-1">Định dạng: JPG, PNG (Vuông)</p>
+                                        </div>
+
+                                        <img id="mainImagePreview" src="" class="hidden w-full h-48 object-contain z-0 pointer-events-none rounded-lg"/>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col gap-2">
+                                    <label class="font-bold text-sm text-gray-700">Thư viện ảnh phụ (Gallery)</label>
+                                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:bg-gray-50 hover:border-[#003f87] transition cursor-pointer group relative bg-gray-50/50">
+                                        <input id="extraImagesInput" name="extraImages" type="file" multiple accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"/>
+                                        <div class="flex flex-col items-center justify-center pointer-events-none">
+                                            <span class="material-symbols-outlined text-4xl text-gray-400 group-hover:text-[#003f87] mb-2">collections</span>
+                                            <p class="text-sm font-semibold text-gray-600 group-hover:text-[#003f87]">Chọn nhiều ảnh cùng lúc</p>
+                                            <p class="text-xs text-gray-400 mt-1">Nên chọn từ 3-5 ảnh chi tiết</p>
+                                        </div>
+                                    </div>
+                                    <div id="extraImagesPreview" class="grid grid-cols-3 gap-3 mt-2 empty:hidden"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="bg-white border-t border-gray-200 px-8 py-5 flex justify-end gap-4 rounded-b-2xl sticky bottom-0 z-20 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                    <a th:href="@{/admin/laptops}" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-50 transition flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">close</span> Hủy bỏ
+                    </a>
+                    <button type="submit" class="px-8 py-3 bg-[#003f87] text-white rounded-xl font-black hover:bg-blue-800 transition shadow-md hover:shadow-lg flex items-center gap-2 text-lg">
+                        <span class="material-symbols-outlined">publish</span> LƯU SẢN PHẨM MỚI
+                    </button>
+                </div>
+                
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // 1. Xử lý Preview cho Ảnh Chính
+        const mainImageInput = document.getElementById('mainImageInput');
+        const mainImagePreview = document.getElementById('mainImagePreview');
+        const mainImagePlaceholder = document.getElementById('mainImagePlaceholder');
+
+        mainImageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader(); // Dùng FileReader đọc file dưới máy Client
+                reader.onload = function(e) {
+                    mainImagePreview.src = e.target.result; // Nhét data ảnh vào thẻ img
+                    mainImagePreview.classList.remove('hidden'); // Hiện ảnh lên
+                    mainImagePlaceholder.classList.add('hidden'); // Ẩn cái chữ đi
+                }
+                reader.readAsDataURL(file);
+            } else {
+                // Nếu User bấm Hủy không chọn nữa thì trả về ban đầu
+                mainImagePreview.src = "";
+                mainImagePreview.classList.add('hidden');
+                mainImagePlaceholder.classList.remove('hidden');
+            }
+        });
+
+        // 2. Xử lý Preview cho Thư viện Ảnh Phụ
+        const extraImagesInput = document.getElementById('extraImagesInput');
+        const extraImagesPreview = document.getElementById('extraImagesPreview');
+
+        extraImagesInput.addEventListener('change', function(e) {
+            extraImagesPreview.innerHTML = ''; // Xóa trắng các ảnh cũ nếu User chọn lại
+            const files = e.target.files;
+            
+            if (files.length > 0) {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (!file.type.match('image.*')) continue; // Chỉ nhận file ảnh
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // Tạo 1 cái thẻ div nhỏ nhắn chứa ảnh
+                        const imgDiv = document.createElement('div');
+                        imgDiv.className = 'relative aspect-square rounded-lg border border-gray-200 overflow-hidden shadow-sm bg-white p-1';
+                        imgDiv.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-contain rounded" />`;
+                        
+                        // Nhét vào vùng chứa
+                        extraImagesPreview.appendChild(imgDiv);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

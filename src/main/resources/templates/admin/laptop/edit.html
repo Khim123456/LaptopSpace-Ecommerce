@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cập nhật Sản phẩm - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden text-gray-800">
+
+    <div th:replace="~{admin/fragments/sidebar :: sidebar('laptops')}"></div>
+
+    <main class="flex-1 overflow-y-auto">
+        
+        <header class="h-20 bg-white border-b border-gray-200 flex items-center px-8 sticky top-0 z-10 shadow-sm">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/admin/laptops}" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 transition">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                </a>
+                <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    Cập Nhật Sản Phẩm <span class="text-[#003f87]" th:text="'#' + ${laptop.id}">#1</span>
+                </h1>
+            </div>
+        </header>
+
+        <div class="p-8 max-w-6xl mx-auto">
+            <form th:action="@{/admin/laptops/edit/{id}(id=${laptop.id})}" th:object="${laptop}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                
+                <input type="hidden" th:field="*{id}">
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    
+                    <div class="xl:col-span-2 space-y-6">
+                        
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">info</span> Thông tin cơ bản
+                            </h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="md:col-span-2 flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Tên Laptop <span class="text-red-500">*</span></label>
+                                    <input th:field="*{name}" required class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition" type="text"/>
+                                </div>
+                                
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Danh mục (Loại máy) <span class="text-red-500">*</span></label>
+                                    <select th:field="*{category.id}" required class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition">
+                                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Thương hiệu (Hãng)</label>
+                                    <select name="brand.id" class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition">
+                                        <option value="">-- Không chọn / Chưa xác định --</option>
+                                        <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}" th:selected="${laptop.brand != null && laptop.brand.id == b.id}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Giá gốc (VNĐ) <span class="text-red-500">*</span></label>
+                                    <input name="price" id="price" type="number" required 
+                                           th:value="${laptop.price != null ? laptop.price.longValue() : ''}" 
+                                           class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition font-semibold text-[#003f87]"/>
+                                </div>
+                                
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Giá khuyến mãi (VNĐ)</label>
+                                    <input name="discountPrice" id="discountPrice" type="number" 
+                                           th:value="${laptop.discountPrice != null ? laptop.discountPrice.longValue() : ''}" 
+                                           class="border-gray-300 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-[#003f87] px-4 py-2.5 transition font-semibold text-red-600"/>
+                                </div>
+                                
+                                <div class="md:col-span-2 flex flex-col gap-1.5 p-4 bg-orange-50 border border-orange-200 rounded-xl">
+                                    <label class="font-bold text-sm text-orange-700 flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[18px]">link</span> Mã nhóm máy (Tùy chọn)
+                                    </label>
+                                    <input th:field="*{modelGroup}" class="border-orange-200 bg-white rounded-lg focus:ring-2 focus:ring-orange-500 text-sm px-4 py-2.5 transition" type="text" placeholder="VD: DELL_PRECISION_7550"/>
+                                    <p class="text-xs text-orange-600/80 mt-1 font-medium">Các máy nhập cùng Mã Nhóm sẽ tự động liên kết thành tùy chọn cấu hình ở trang Chi tiết.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">memory</span> Thông số kỹ thuật
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Vi xử lý (CPU)</label>
+                                    <input th:field="*{cpu}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Bộ nhớ (RAM)</label>
+                                    <input th:field="*{ram}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Ổ cứng (Storage)</label>
+                                    <input th:field="*{storage}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Card đồ họa (VGA)</label>
+                                    <input th:field="*{vga}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Màn hình (Screen)</label>
+                                    <input th:field="*{screen}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Hệ điều hành</label>
+                                    <input th:field="*{operatingSystem}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Dung lượng Pin</label>
+                                    <input th:field="*{battery}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Trọng lượng</label>
+                                    <input th:field="*{weight}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5 md:col-span-2">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Webcam</label>
+                                    <input th:field="*{webcam}" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5 md:col-span-2">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Cổng kết nối</label>
+                                    <textarea th:field="*{ports}" rows="5" class="border-gray-300 rounded-lg text-sm px-3 py-2.5 hover:border-gray-400 focus:ring-[#003f87]"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">edit_note</span> Nội dung bài viết
+                            </h2>
+                            <div class="space-y-5">
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Tính năng nổi bật (Dạng danh sách ngắn gọn)</label>
+                                    <textarea th:field="*{keyFeatures}" rows="3" class="border-gray-300 bg-gray-50 rounded-lg text-sm px-4 py-3 focus:bg-white focus:ring-2 focus:ring-[#003f87] transition"></textarea>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="font-bold text-sm text-gray-700">Mô tả chi tiết</label>
+                                    <textarea th:field="*{description}" rows="5" class="border-gray-300 bg-gray-50 rounded-lg text-sm px-4 py-3 focus:bg-white focus:ring-2 focus:ring-[#003f87] transition"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="xl:col-span-1 space-y-6">
+                        
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">inventory_2</span> Kho hàng
+                            </h2>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="font-bold text-sm text-gray-700">Số lượng tồn kho <span class="text-red-500">*</span></label>
+                                <input th:field="*{stockQuantity}" type="number" required class="border-gray-300 rounded-lg px-4 py-2.5 text-lg font-bold text-gray-800 focus:ring-[#003f87]"/>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8 sticky top-24">
+                            <h2 class="text-lg font-bold text-[#003f87] mb-6 flex items-center gap-2 border-b border-gray-100 pb-3">
+                                <span class="material-symbols-outlined">imagesmode</span> Hình ảnh sản phẩm
+                            </h2>
+                            
+                            <div class="space-y-6">
+                                <div class="flex flex-col gap-2">
+                                    <label class="font-bold text-sm text-gray-700">Ảnh đại diện (Để trống nếu không đổi)</label>
+                                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-2 text-center hover:bg-gray-50 hover:border-[#003f87] transition cursor-pointer group relative overflow-hidden flex items-center justify-center min-h-[160px] bg-gray-50">
+                                        
+                                        <input id="mainImageInput" name="mainImage" type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"/>
+                                        
+                                        <img id="mainImagePreview" th:src="${laptop.imageUrl}" class="w-full h-48 object-contain z-0 pointer-events-none rounded-lg" th:classappend="${laptop.imageUrl == null ? 'hidden' : ''}"/>
+                                        
+                                        <div id="mainImagePlaceholder" class="flex flex-col items-center justify-center pointer-events-none p-4" th:classappend="${laptop.imageUrl != null ? 'hidden' : ''}">
+                                            <span class="material-symbols-outlined text-4xl text-gray-400 group-hover:text-[#003f87] mb-2">add_photo_alternate</span>
+                                            <p class="text-sm font-semibold text-gray-600 group-hover:text-[#003f87]">Bấm để đổi ảnh chính</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col gap-3">
+                                    <label class="font-bold text-sm text-blue-700 border-t border-gray-100 pt-6">Thư viện ảnh phụ (Gallery)</label>
+                                    
+                                    <div th:if="${laptop.images != null and !laptop.images.isEmpty()}" class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                        <p class="text-xs text-gray-500 font-semibold mb-2 flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[16px]">delete</span> Tích vào ảnh để XÓA CŨ:
+                                        </p>
+                                        <div class="grid grid-cols-4 gap-2">
+                                            <div th:each="img : ${laptop.images}" class="relative border border-gray-200 rounded p-1 bg-white group aspect-square">
+                                                <img th:src="${img.imageUrl}" class="w-full h-full object-contain">
+                                                <label class="absolute -top-2 -right-2 bg-white rounded-full shadow border border-gray-200 w-5 h-5 flex items-center justify-center cursor-pointer hover:bg-red-50 transition" title="Xóa ảnh này">
+                                                    <input type="checkbox" name="removeImageIds" th:value="${img.id}" class="w-3.5 h-3.5 text-red-500 border-gray-300 rounded focus:ring-red-500 cursor-pointer">
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:bg-gray-50 hover:border-[#003f87] transition cursor-pointer group relative bg-gray-50/50 mt-2">
+                                        <input id="extraImagesInput" name="extraImages" type="file" multiple accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"/>
+                                        <div class="flex flex-col items-center justify-center pointer-events-none">
+                                            <span class="material-symbols-outlined text-4xl text-gray-400 group-hover:text-[#003f87] mb-2">collections</span>
+                                            <p class="text-sm font-semibold text-gray-600 group-hover:text-[#003f87]">Thêm ảnh phụ MỚI</p>
+                                        </div>
+                                    </div>
+                                    <div id="extraImagesPreview" class="grid grid-cols-3 gap-2 mt-2 empty:hidden"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="bg-white border-t border-gray-200 px-8 py-5 flex justify-end gap-4 rounded-b-2xl sticky bottom-0 z-20 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                    <a th:href="@{/admin/laptops}" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-bold hover:bg-gray-50 transition flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">close</span> Hủy bỏ
+                    </a>
+                    <button type="submit" class="px-8 py-3 bg-[#003f87] text-white rounded-xl font-black hover:bg-blue-800 transition shadow-md hover:shadow-lg flex items-center gap-2 text-lg">
+                        <span class="material-symbols-outlined">save</span> LƯU THAY ĐỔI
+                    </button>
+                </div>
+                
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const mainImageInput = document.getElementById('mainImageInput');
+        const mainImagePreview = document.getElementById('mainImagePreview');
+        const mainImagePlaceholder = document.getElementById('mainImagePlaceholder');
+
+        mainImageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    mainImagePreview.src = e.target.result;
+                    mainImagePreview.classList.remove('hidden');
+                    if(mainImagePlaceholder) mainImagePlaceholder.classList.add('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        const extraImagesInput = document.getElementById('extraImagesInput');
+        const extraImagesPreview = document.getElementById('extraImagesPreview');
+
+        extraImagesInput.addEventListener('change', function(e) {
+            extraImagesPreview.innerHTML = ''; 
+            const files = e.target.files;
+            
+            if (files.length > 0) {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (!file.type.match('image.*')) continue; 
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imgDiv = document.createElement('div');
+                        imgDiv.className = 'relative aspect-square rounded-lg border border-green-400 overflow-hidden shadow-sm bg-green-50 p-1';
+                        imgDiv.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-contain rounded" />
+                                            <span class="absolute top-0 right-0 bg-green-500 text-white text-[10px] px-1 font-bold rounded-bl">MỚI</span>`;
+                        extraImagesPreview.appendChild(imgDiv);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
